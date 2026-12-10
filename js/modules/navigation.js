@@ -162,6 +162,13 @@ export function pinAppScreenToViewport(screen) {
     screen?.classList?.add('fixed', 'inset-0');
 }
 
+function focusRouteContent(main) {
+    // Treat a successful in-place section change like opening a new document.
+    // Do not undo the restored scroll position on history navigation.
+    if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+    main.focus({ preventScroll: true });
+}
+
 function ensureGlobalElements(sourceDocument) {
     for (const source of sourceDocument.body.children) {
         if (!source.id || source.id === 'appScreen' || document.getElementById(source.id)) continue;
@@ -257,6 +264,7 @@ export function initializeClientNavigation({ onRouteLeave = () => {}, onRouteEnt
             renderedUrl = targetUrl;
             screen.querySelector('duevinci-sidebar')?.syncActiveRoute?.();
             closeMobileSidebar();
+            focusRouteContent(currentMain);
             onRouteEnter(nextRoute, previousRoute);
             return true;
         } catch (error) {

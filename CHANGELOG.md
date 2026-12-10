@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Aligned Dashboard completion totals with Weekly Review across all assignment categories. Clarified that the dashboard radar shows actual due dates, while Smart Study Plan shows scheduled study days, and expanded Up Next to include dated coursework categories with their type.
 
 ### Fixed
+- Move keyboard and screen-reader focus to the named workspace after an in-app section change without scrolling away from the restored position. Refresh the PWA shell cache so installed apps receive the navigation fix.
 - Added explicit labels to generated timer, support, command-palette, and resource-link inputs, plus autocomplete hints for sign-in, profile, and support email and autofill suppression for Canvas tokens.
 - Associated the visible Profile photo label with its upload control in both dashboard settings implementations.
 
