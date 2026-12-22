@@ -43,7 +43,7 @@ describe('Service worker release updates', () => {
         const worker = createWorker();
         await finishLifecycle(worker.handlers.get('install'));
 
-        expect(worker.caches.open).toHaveBeenCalledWith('duevinci-v8.56');
+        expect(worker.caches.open).toHaveBeenCalledWith('duevinci-v8.57');
     });
 
     it('precaches the shared authenticated request helper for offline module imports', async () => {
