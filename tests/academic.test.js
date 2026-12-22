@@ -63,8 +63,8 @@ describe('Academic Utilities', () => {
     describe('getWorkloadIntensity', () => {
         it('shows exam status and the actual due-item count together', () => {
             const res = getWorkloadIntensity(2, true);
-            expect(res.statusLabel).toBe('🔥 Exam · 2 due items');
-            expect(res.intensityClass).toContain('animate-pulse');
+            expect(res.statusLabel).toBe('Exam · 2 due items');
+            expect(res.intensityClass).toBe('bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border-rose-300 dark:border-rose-700');
         });
 
         it('returns heavy workload for 4 or more tasks', () => {
@@ -118,7 +118,7 @@ describe('Academic Utilities', () => {
 
             expect(workload[1].dayTasks).toBe(2);
             expect(workload[1].hasExam).toBe(true);
-            expect(workload[1].intensity.statusLabel).toBe('🔥 Exam · 2 due items');
+            expect(workload[1].intensity.statusLabel).toBe('Exam · 2 due items');
         });
     });
 

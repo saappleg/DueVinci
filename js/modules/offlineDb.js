@@ -679,8 +679,13 @@ export function initNetworkStatusListeners(client) {
             if (!badge) {
                 badge = document.createElement('div');
                 badge.id = 'offlineStatusBadge';
-                badge.className = 'fixed top-4 right-4 z-[9999] bg-amber-600 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-lg flex items-center gap-1.5';
-                document.body.appendChild(badge);
+                badge.className = 'hidden shrink-0 border-b border-amber-300 bg-amber-100 px-4 py-2 text-xs font-semibold text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100 sm:px-8';
+                badge.setAttribute('role', 'status');
+                badge.setAttribute('aria-live', 'polite');
+                const appMain = document.querySelector('#appScreen main');
+                const appColumn = appMain?.parentElement;
+                if (appMain && appColumn) appColumn.insertBefore(badge, appMain);
+                else document.body.appendChild(badge);
             }
             badge.textContent = online
                 ? 'Sync incomplete. Retry with Sync to Cloud Now in Settings.'

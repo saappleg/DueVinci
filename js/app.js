@@ -15,7 +15,7 @@ import { getOfflineDb, cacheDataLocally, getLocalCachedData, queueOfflineMutatio
 import { DueVinciSidebar } from './modules/components.js';
 import { refreshProfileAvatar, uploadProfileAvatar, removeProfileAvatar, getProfileEasterEgg, renderProfileEasterEgg, activateProfileEasterEgg } from './modules/profileAvatar.js';
 import { buildBackupPayload, validateBackupPayload, exportUserDataJSON, importUserDataJSON, syncDataWithSupabase } from './modules/backup.js';
-import { startWalkthrough, updateTourButtonVisibility, replayTourFromSettings, showFirstRunOnboarding, openWhatsNewModal, closeWhatsNewModal, checkWhatsNewOnLaunch, checkImporterBetaOnLaunch, hydrateImporterPoll } from './modules/tour.js?v=2.7.0';
+import { startWalkthrough, updateTourButtonVisibility, replayTourFromSettings, showFirstRunOnboarding, showDashboardStartupNotice, openWhatsNewModal, closeWhatsNewModal, checkWhatsNewOnLaunch, hydrateImporterPoll } from './modules/tour.js?v=2.7.0';
 import { getReminderPreferences, saveReminderPreferences, collectReminderItems, requestReminderPermission, renderReminderDashboard, checkDueReminders, startReminderService, stopReminderService, refreshReminderSettings } from './modules/reminders.js';
 import './modules/studyCalibration.js';
 import './modules/lmsAlerts.js';
@@ -368,6 +368,7 @@ _rootScope.startWalkthrough = startWalkthrough;
 _rootScope.updateTourButtonVisibility = updateTourButtonVisibility;
 _rootScope.replayTourFromSettings = replayTourFromSettings;
 _rootScope.showFirstRunOnboarding = showFirstRunOnboarding;
+_rootScope.showDashboardStartupNotice = showDashboardStartupNotice;
 _rootScope.openWhatsNewModal = openWhatsNewModal;
 _rootScope.closeWhatsNewModal = closeWhatsNewModal;
 _rootScope.checkWhatsNewOnLaunch = checkWhatsNewOnLaunch;
@@ -410,15 +411,6 @@ _rootScope.submitSupportMessage = submitSupportMessage;
 _rootScope.sendDirectMailto = sendDirectMailto;
 _rootScope.confirmAccountDeletion = confirmAccountDeletion;
 
-let importerBetaLaunchChecked = false;
-
-function checkDashboardImporterAnnouncement() {
-    const currentPage = getCurrentPageName();
-    if (importerBetaLaunchChecked || !['index', 'index.html', ''].includes(currentPage)) return;
-    importerBetaLaunchChecked = true;
-    checkImporterBetaOnLaunch();
-}
-
 function initializeNavigatedRoute(route) {
     if (route === 'index') {
         loadDashboardStats();
@@ -427,8 +419,7 @@ function initializeNavigatedRoute(route) {
         renderAcademicsDashboardWidget('dashboardGrid');
         renderStudyPlanDashboardWidget('studyPlanWidgetContainer');
         hydrateImporterPoll();
-        setTimeout(() => showFirstRunOnboarding(currentUser), 500);
-        checkDashboardImporterAnnouncement();
+        setTimeout(() => showDashboardStartupNotice(currentUser), 500);
     } else if (route === 'courses') {
         initCourseForm();
         loadCoursesPage();
@@ -481,8 +472,6 @@ if (typeof document !== 'undefined') {
         }
 
         setTimeout(() => {
-            checkWhatsNewOnLaunch();
-            checkDashboardImporterAnnouncement();
             updateTourButtonVisibility();
         }, 400);
     });

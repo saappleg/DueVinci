@@ -19,7 +19,14 @@
         .dark .fc-theme-standard td, .dark .fc-theme-standard th, .dark .fc-theme-standard .fc-scrollgrid { border-color: #2b2b2b; }
         .dark .fc-button-primary { background-color: #1c1c1c; border-color: #2b2b2b; }
         .dark .fc-button-primary:hover { background-color: #2b2b2b; }
+        .fc .fc-button-primary:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
         .fc-event { cursor: pointer; }
+        @media (max-width: 640px) {
+            .fc .fc-header-toolbar { align-items: stretch; flex-direction: column; gap: 0.5rem; }
+            .fc .fc-toolbar-chunk { display: flex; flex-wrap: wrap; justify-content: center; }
+            .fc .fc-toolbar-title { font-size: 1rem; line-height: 1.25; text-align: center; white-space: normal; }
+            .fc .fc-button-group > .fc-button { padding: 0.35em 0.5em; }
+        }
     </style>
     <link rel="manifest" href="../manifest.json">
     <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/icon-32x32.png">
@@ -42,7 +49,7 @@
 
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden bg-white dark:bg-brand-900">
             
-            <header class="h-16 border-b border-zinc-200 dark:border-brand-800 flex items-center justify-between px-8 gap-4 bg-white dark:bg-brand-900 shrink-0">
+            <header class="h-16 border-b border-zinc-200 dark:border-brand-800 flex items-center justify-between px-4 sm:px-8 gap-2 sm:gap-4 bg-white dark:bg-brand-900 shrink-0">
                 <div class="flex items-center gap-4">
                     <button type="button" onclick="toggleSidebar()" title="Toggle Sidebar" class="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center p-2 -ml-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-brand-800 text-zinc-600 dark:text-zinc-300 transition">
                         <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
@@ -64,28 +71,28 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-4">
-                    <button type="button" onclick="logout()" aria-label="Sign out" class="flex items-center gap-2 bg-zinc-100 dark:bg-brand-800 text-zinc-800 dark:text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-zinc-200 dark:hover:bg-brand-700 transition border border-zinc-200 dark:border-brand-600 sign-out-btn">
+                    <button type="button" onclick="logout()" aria-label="Sign out" class="min-h-[44px] flex items-center gap-2 bg-zinc-100 dark:bg-brand-800 text-zinc-800 dark:text-white px-2 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium hover:bg-zinc-200 dark:hover:bg-brand-700 transition border border-zinc-200 dark:border-brand-600 sign-out-btn">
                         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg> 
                         <span class="hidden sm:inline">Sign out</span>
                     </button>
                 </div>
             </header>
 
-            <main class="flex-1 p-8 overflow-y-auto" id="calendarMain">
+            <main class="flex-1 p-4 sm:p-8 overflow-y-auto" id="calendarMain">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-8">
                     <div>
                         <h2 class="text-3xl font-bold dark:text-white mb-1">Calendar & Schedule</h2>
-                        <p class="text-zinc-500 dark:text-zinc-400 text-sm">Overview of coursework targets and custom milestones.</p>
+                        <p class="text-zinc-500 dark:text-zinc-400 text-sm">See assignment due dates alongside events you add or import.</p>
                     </div>
                     <div class="flex gap-2 flex-wrap">
-                        <button type="button" onclick="exportToICS()" class="px-3 py-1.5 bg-zinc-200 hover:bg-zinc-300 dark:bg-brand-700 dark:hover:bg-brand-600 text-zinc-800 dark:text-white text-xs font-bold rounded-lg transition shadow-sm flex items-center gap-1.5">
+                        <button type="button" onclick="exportToICS()" class="min-h-[44px] px-3 py-1.5 bg-zinc-200 hover:bg-zinc-300 dark:bg-brand-700 dark:hover:bg-brand-600 text-zinc-800 dark:text-white text-xs font-bold rounded-lg transition shadow-sm flex items-center gap-1.5">
                             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> Export .ICS
                         </button>
-                        <button type="button" onclick="document.getElementById('calendarImportFile').click()" class="px-3 py-1.5 bg-zinc-200 hover:bg-zinc-300 dark:bg-brand-700 dark:hover:bg-brand-600 text-zinc-800 dark:text-white text-xs font-bold rounded-lg transition shadow-sm flex items-center gap-1.5">
+                        <button type="button" onclick="document.getElementById('calendarImportFile').click()" class="min-h-[44px] px-3 py-1.5 bg-zinc-200 hover:bg-zinc-300 dark:bg-brand-700 dark:hover:bg-brand-600 text-zinc-800 dark:text-white text-xs font-bold rounded-lg transition shadow-sm flex items-center gap-1.5">
                             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg> Import .ICS
                         </button>
                         <input type="file" id="calendarImportFile" accept=".ics,text/calendar" class="hidden" onchange="importICSFile(this)">
-                        <button type="button" onclick="openEventModal()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition shadow-sm flex items-center gap-1">
+                        <button type="button" onclick="openEventModal()" class="min-h-[44px] px-3 py-1.5 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold rounded-lg transition shadow-sm flex items-center gap-1">
                             + Add Event
                         </button>
                     </div>
@@ -93,7 +100,7 @@
                 <p class="text-xs text-zinc-500 dark:text-zinc-400 -mt-5 mb-4">Import an .ics export from Google Calendar, Apple Calendar, Outlook, or another calendar app. Imported events stay in DueVinci and can be exported again.</p>
                 <p id="calendarImportStatus" role="status" aria-live="polite" class="text-xs text-zinc-500 dark:text-zinc-400 -mt-2 mb-4"></p>
 
-                <div class="bg-white dark:bg-brand-800 p-6 rounded-2xl border border-zinc-200 dark:border-brand-700 shadow-sm">
+                <div class="bg-white dark:bg-brand-800 p-2 sm:p-6 rounded-xl border border-zinc-200 dark:border-brand-700 shadow-sm">
                     <div id="calendar"></div>
                 </div>
             </main>

@@ -257,6 +257,8 @@ export function initializeClientNavigation({ onRouteLeave = () => {}, onRouteEnt
             renderedUrl = targetUrl;
             screen.querySelector('duevinci-sidebar')?.syncActiveRoute?.();
             closeMobileSidebar();
+            currentMain.tabIndex = -1;
+            currentMain.focus({ preventScroll: true });
             onRouteEnter(nextRoute, previousRoute);
             return true;
         } catch (error) {

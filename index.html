@@ -38,7 +38,7 @@
 
     <main id="authScreen" class="grid min-h-screen w-full items-center gap-10 overflow-y-auto bg-zinc-50 px-6 py-10 dark:bg-brand-900 lg:grid-cols-2 lg:px-16 xl:px-24">
         <div class="mx-auto w-full max-w-md rounded-3xl border border-zinc-200 bg-white p-8 text-center shadow-2xl shadow-zinc-900/10 dark:border-brand-700 dark:bg-brand-800">
-            <h2 class="text-3xl font-bold text-indigo-600 dark:text-white mb-2"><span class="lg:hidden">DueVinci</span><span class="hidden lg:block">Welcome back</span></h2>
+            <h2 class="text-3xl font-bold text-indigo-600 dark:text-white mb-2"><span class="lg:hidden">DueVinci</span><span class="hidden lg:block">Sign in to DueVinci</span></h2>
             <p class="text-zinc-500 dark:text-zinc-400 mb-6">Sign in to open your personal planner.</p>
             
             <form id="emailAuthForm" onsubmit="event.preventDefault(); signInWithEmail();" class="space-y-4 mb-4">
@@ -72,7 +72,7 @@
                     id="passkeySignInBtn"
                     type="button"
                     onclick="signInWithPasskey()"
-                    class="w-full flex items-center justify-center gap-2.5 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-semibold py-2.5 rounded-xl hover:opacity-90 active:scale-[0.98] transition-all duration-150 shadow-sm"
+                    class="w-full flex items-center justify-center gap-2.5 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-semibold py-2.5 rounded-xl hover:opacity-90 active:scale-[0.98] transition-[opacity,transform] duration-150 shadow-sm"
                 >
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 2C9.238 2 7 4.238 7 7c0 1.547.677 2.937 1.75 3.906A7.002 7.002 0 0 0 5 17v1a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1a7.002 7.002 0 0 0-3.75-6.094A4.994 4.994 0 0 0 17 7c0-2.762-2.238-5-5-5z"/>
@@ -111,7 +111,7 @@
                 <p class="mt-3 text-[11px] text-zinc-500 dark:text-zinc-400">Cancel anytime in the billing portal. Create a free account to start a trial or subscribe.</p>
             </section>
             <p class="mt-4 max-w-xl text-sm text-zinc-600 dark:text-zinc-300">
-                <a href="about/" class="font-bold text-indigo-700 underline decoration-indigo-300 underline-offset-4 hover:text-indigo-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-300 dark:hover:text-indigo-200">See how DueVinci works, compare Free and Pro, and review the integration details →</a>
+                <a href="about/" class="font-bold text-indigo-700 underline decoration-indigo-300 underline-offset-4 hover:text-indigo-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-300 dark:hover:text-indigo-200">See how DueVinci works, compare Free and Pro, and review the integration details</a>
             </p>
         </section>
     </main>
@@ -121,24 +121,21 @@
         <!-- Static shell for the importer announcement. The inline dismissal
              keeps the beta notice usable while an installed PWA refreshes its
              module cache; tour.js reuses this same element when available. -->
-        <div id="importerBetaModal" aria-hidden="false" class="fixed inset-0 z-[65] flex items-center justify-center bg-zinc-900/70 p-4 backdrop-blur-sm">
-            <div role="dialog" aria-modal="true" aria-labelledby="importerBetaTitle" class="w-full max-w-lg overflow-hidden rounded-2xl border border-violet-200 bg-white shadow-2xl dark:border-violet-900/60 dark:bg-brand-800">
-                <div class="flex items-start justify-between border-b border-violet-100 bg-gradient-to-r from-violet-500/15 via-indigo-500/10 to-transparent p-6 dark:border-brand-700">
-                    <div class="flex items-start gap-3">
-                        <span class="text-3xl">🧪</span>
-                        <div>
-                            <p class="text-xs font-black uppercase tracking-wider text-violet-700 dark:text-violet-300">Beta invitation</p>
-                            <h3 id="importerBetaTitle" class="mt-1 text-xl font-black text-zinc-900 dark:text-white">Import coursework from WGU or Maestro</h3>
-                        </div>
+        <div id="importerBetaModal" aria-hidden="true" class="hidden fixed inset-0 z-[65] flex items-start justify-center overflow-y-auto bg-zinc-900/70 px-3 py-3 sm:items-center sm:p-4">
+            <div role="dialog" aria-modal="true" aria-labelledby="importerBetaTitle" class="my-auto max-h-[calc(100vh-1.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-brand-600 dark:bg-brand-800">
+            <div class="flex items-start justify-between gap-3 border-b border-zinc-200 bg-zinc-50 p-4 dark:border-brand-700 dark:bg-brand-900 sm:p-6">
+                <div>
+                    <p class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Browser extension beta</p>
+                    <h3 id="importerBetaTitle" class="mt-1 text-xl font-bold text-zinc-900 dark:text-white">Import coursework from WGU or Maestro</h3>
                     </div>
-                    <button type="button" data-dismiss-importer-beta aria-label="Close importer beta announcement" class="text-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-white">✕</button>
+                <button type="button" data-dismiss-importer-beta aria-label="Close importer beta announcement" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-zinc-600 hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-zinc-300 dark:hover:bg-brand-700">✕</button>
                 </div>
                 <div class="space-y-4 p-6 text-sm text-zinc-600 dark:text-zinc-300">
                     <p>Try the Chrome beta to bring in pacing guides, weekly units, lessons, syllabus details, and course dates from the school page you already have open.</p>
                     <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">The importer previews everything before it reaches DueVinci. It does not open exams or activities automatically.</p>
                     <div class="flex flex-wrap items-center gap-3 pt-1">
-                        <a href="https://github.com/saappleg/duevinci-coursework-importer" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-violet-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-violet-700">Open importer beta →</a>
-                        <button type="button" data-dismiss-importer-beta class="rounded-xl border border-zinc-200 px-4 py-2.5 text-xs font-bold text-zinc-700 hover:bg-zinc-50 dark:border-brand-600 dark:text-zinc-200 dark:hover:bg-brand-700">Not now</button>
+                    <a href="https://github.com/saappleg/duevinci-coursework-importer" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] items-center rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">Open importer beta</a>
+                    <button type="button" data-dismiss-importer-beta class="min-h-[44px] rounded-lg border border-zinc-300 px-4 py-2.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-brand-600 dark:text-zinc-200 dark:hover:bg-brand-700">Not now</button>
                     </div>
                 </div>
             </div>
@@ -150,43 +147,54 @@
                 const dismiss = () => {
                     try { localStorage.setItem(key, 'true'); } catch { /* Continue for private browsing. */ }
                     modal?.classList.add('hidden');
+                    modal?.setAttribute('aria-hidden', 'true');
                 };
-                if (modal && (() => { try { return localStorage.getItem(key) === 'true'; } catch { return false; } })()) modal.classList.add('hidden');
+                if (modal && (() => { try { return localStorage.getItem(key) === 'true'; } catch { return false; } })()) {
+                    modal.classList.add('hidden');
+                    modal.setAttribute('aria-hidden', 'true');
+                }
                 modal?.querySelectorAll('[data-dismiss-importer-beta]').forEach((button) => button.addEventListener('click', dismiss));
                 modal?.addEventListener('click', (event) => { if (event.target === modal) dismiss(); });
             })();
         </script>
 
-        <div id="whatsNewModal" aria-hidden="true" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-zinc-900/70 p-4 backdrop-blur-sm">
-            <div role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle" class="w-full max-w-lg overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-brand-600 dark:bg-brand-800">
-                <div class="flex items-center justify-between border-b border-zinc-100 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-transparent p-6 dark:border-brand-700">
-                    <div class="flex items-center gap-3"><span class="text-3xl">✨</span><div><h3 id="whatsNewTitle" class="text-lg font-black text-zinc-900 dark:text-white">What's New in DueVinci</h3><p class="text-xs font-bold text-indigo-600 dark:text-indigo-400">Version 2.8.0 Feature Drop</p></div></div>
-                    <button type="button" data-close-whats-new aria-label="Close What's New" class="text-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-white">✕</button>
+        <div id="whatsNewModal" aria-hidden="true" class="fixed inset-0 z-50 hidden flex items-start justify-center overflow-y-auto bg-zinc-900/70 px-3 py-3 sm:items-center sm:p-4">
+            <section role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle" tabindex="-1" class="my-auto flex max-h-[calc(100vh-1.5rem)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-brand-600 dark:bg-brand-800">
+                <header class="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-200 bg-zinc-50 p-4 dark:border-brand-700 dark:bg-brand-900 sm:p-6">
+                    <div><h2 id="whatsNewTitle" class="text-lg font-bold text-zinc-900 dark:text-white">What's New in DueVinci</h2><p class="text-xs text-zinc-600 dark:text-zinc-400">Version 2.8.0</p></div>
+                    <button type="button" data-close-whats-new aria-label="Close What's New" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-zinc-600 hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-zinc-300 dark:hover:bg-brand-700">✕</button>
+                </header>
+                <div class="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 text-xs sm:p-6">
+                    <section class="border-b border-zinc-200 pb-3 dark:border-brand-700"><h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Nursing Hub</h3><p class="mt-1 leading-relaxed text-zinc-600 dark:text-zinc-300">Track rotations and skills, practice fictional care plans and dosage arithmetic, and review anatomy and flashcards. Do not enter real patient information.</p></section>
+                    <section class="border-b border-zinc-200 pb-3 dark:border-brand-700"><h3 class="text-sm font-semibold text-zinc-900 dark:text-white">More Useful Grades and GPA Estimates</h3><p class="mt-1 leading-relaxed text-zinc-600 dark:text-zinc-300">Use weighted grade categories, estimate a target score, and calculate a credit-weighted GPA. Compare recent grades and term trends.</p></section>
+                    <section class="border-b border-zinc-200 pb-3 dark:border-brand-700"><h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Plan Coursework in Smaller Steps</h3><p class="mt-1 leading-relaxed text-zinc-600 dark:text-zinc-300">Repeat coursework, split assignments into subtasks, track partial progress, and turn instructions into editable checklist proposals. Take timed mock exams from your notes and exchange flashcards as Anki text or CSV.</p></section>
+                    <section class="border-b border-zinc-200 pb-3 dark:border-brand-700"><h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Connect Calendars and Plan from Events</h3><p class="mt-1 leading-relaxed text-zinc-600 dark:text-zinc-300">Pro can import read-only events from configured Google Calendar and Outlook connections, and SNHU Brightspace feeds. Convert a calendar event into an assignment when you choose.</p></section>
+                    <section class="border-b border-zinc-200 pb-3 dark:border-brand-700"><h3 class="text-sm font-semibold text-zinc-900 dark:text-white">More Context for Study Support</h3><p class="mt-1 leading-relaxed text-zinc-600 dark:text-zinc-300">Socratic Tutor can return checked excerpts from selected course materials. Optional Canvas refresh and posted-grade alerts help you keep imported coursework current.</p></section>
+                    <section class="border-b border-zinc-200 pb-3 dark:border-brand-700"><h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Personalized Study Estimates</h3><p class="mt-1 leading-relaxed text-zinc-600 dark:text-zinc-300">Opt in to Pro study-plan estimates based on recent focus sessions and completed coursework. Clear this history in Settings at any time.</p></section>
+                    <section><h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Move into a New Term</h3><p class="mt-1 leading-relaxed text-zinc-600 dark:text-zinc-300">Copy course setup into a new term while the original term, assignments, and lesson progress stay in place. Calendar events converted to assignments remain on the calendar.</p></section>
                 </div>
-                <div class="max-h-[70vh] space-y-3.5 overflow-y-auto p-6 text-xs">
-                    <div class="flex gap-3 rounded-xl border border-indigo-200/70 bg-indigo-50 p-3 dark:border-indigo-900/50 dark:bg-indigo-950/20"><span class="text-2xl">🩺</span><div><div class="text-sm font-bold text-zinc-900 dark:text-white">Nursing Hub</div><p class="mt-0.5 leading-relaxed text-zinc-600 dark:text-zinc-300">Track rotations and skills, practice fictional care plans and dosage arithmetic, and review anatomy and flashcards. Do not enter real patient information.</p></div></div>
-                    <div class="flex gap-3 rounded-xl border border-emerald-200/70 bg-emerald-50 p-3 dark:border-emerald-900/50 dark:bg-emerald-950/20"><span class="text-2xl">📊</span><div><div class="text-sm font-bold text-zinc-900 dark:text-white">More Useful Grades and GPA Estimates</div><p class="mt-0.5 leading-relaxed text-zinc-600 dark:text-zinc-300">Use weighted grade categories, estimate a target score, and calculate a credit-weighted GPA. Compare recent grades and term trends.</p></div></div>
-                    <div class="flex gap-3 rounded-xl border border-violet-200/70 bg-violet-50 p-3 dark:border-violet-900/50 dark:bg-violet-950/20"><span class="text-2xl">📝</span><div><div class="text-sm font-bold text-zinc-900 dark:text-white">Plan Coursework in Smaller Steps</div><p class="mt-0.5 leading-relaxed text-zinc-600 dark:text-zinc-300">Repeat coursework, split assignments into subtasks, track partial progress, and turn instructions into editable checklist proposals. Take timed mock exams from your notes and exchange flashcards as Anki text or CSV.</p></div></div>
-                    <div class="flex gap-3 rounded-xl border border-indigo-200/70 bg-indigo-50 p-3 dark:border-indigo-900/50 dark:bg-indigo-950/20"><span class="text-2xl">📆</span><div><div class="text-sm font-bold text-zinc-900 dark:text-white">Connect Calendars and Plan from Events</div><p class="mt-0.5 leading-relaxed text-zinc-600 dark:text-zinc-300">Pro can import read-only events from configured Google Calendar and Outlook connections, and SNHU Brightspace feeds. Convert a calendar event into an assignment when you choose.</p></div></div>
-                    <div class="flex gap-3 rounded-xl border border-emerald-200/70 bg-emerald-50 p-3 dark:border-emerald-900/50 dark:bg-emerald-950/20"><span class="text-2xl">🧠</span><div><div class="text-sm font-bold text-zinc-900 dark:text-white">More Context for Study Support</div><p class="mt-0.5 leading-relaxed text-zinc-600 dark:text-zinc-300">Socratic Tutor can return checked excerpts from selected course materials. Optional Canvas refresh and posted-grade alerts help you keep imported coursework current.</p></div></div>
-                    <div class="flex gap-3 rounded-xl border border-zinc-200/70 bg-zinc-50 p-3 dark:border-brand-700 dark:bg-brand-900"><span class="text-2xl">🗓️</span><div><div class="text-sm font-bold text-zinc-900 dark:text-white">Personalized Study Estimates</div><p class="mt-0.5 leading-relaxed text-zinc-600 dark:text-zinc-300">Opt in to Pro study-plan estimates based on recent focus sessions and completed coursework. Clear this history in Settings at any time.</p></div></div>
-                    <div class="flex gap-3 rounded-xl border border-violet-200/70 bg-violet-50 p-3 dark:border-violet-900/50 dark:bg-violet-950/20"><span class="text-2xl">🔁</span><div><div class="text-sm font-bold text-zinc-900 dark:text-white">Move into a New Term</div><p class="mt-0.5 leading-relaxed text-zinc-600 dark:text-zinc-300">Copy course setup into a new term while the original term, assignments, and lesson progress stay in place. Calendar events converted to assignments remain on the calendar.</p></div></div>
-                </div>
-                <div class="flex justify-end border-t border-zinc-200/70 bg-zinc-50 p-4 dark:border-brand-700 dark:bg-brand-900/80"><button type="button" data-close-whats-new class="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-md hover:bg-indigo-700">Close</button></div>
-            </div>
+                <footer class="flex shrink-0 justify-end border-t border-zinc-200 bg-zinc-50 p-4 dark:border-brand-700 dark:bg-brand-900"><button type="button" data-close-whats-new class="min-h-[44px] w-full rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-brand-900">Close</button></footer>
+            </section>
         </div>
         <script>
             (() => {
                 const modal = document.getElementById('whatsNewModal');
-                const close = () => {
-                    if (typeof window.closeWhatsNewModal === 'function') return window.closeWhatsNewModal();
+                const hide = () => {
                     modal?.classList.add('hidden');
                     modal?.setAttribute('aria-hidden', 'true');
                 };
+                const close = () => {
+                    if (typeof window.closeWhatsNewModal === 'function' && window.closeWhatsNewModal !== close) return window.closeWhatsNewModal();
+                    hide();
+                };
                 modal?.querySelectorAll('[data-close-whats-new]').forEach((button) => button.addEventListener('click', close));
                 modal?.addEventListener('click', (event) => { if (event.target === modal) close(); });
-                window.openWhatsNewModal = window.openWhatsNewModal || (() => modal?.classList.remove('hidden'));
-                window.closeWhatsNewModal = window.closeWhatsNewModal || close;
+                window.openWhatsNewModal = window.openWhatsNewModal || (() => {
+                    modal?.classList.remove('hidden');
+                    modal?.setAttribute('aria-hidden', 'false');
+                    modal?.querySelector('[data-modal-close], [data-close-whats-new]')?.focus();
+                });
+                window.closeWhatsNewModal = window.closeWhatsNewModal || hide;
             })();
         </script>
         
@@ -226,65 +234,24 @@
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-8">
                     <div>
                         <h2 class="text-3xl font-bold dark:text-white mb-1">Dashboard</h2>
-                        <p class="text-zinc-500 dark:text-zinc-400 text-sm">Overview of your upcoming tasks, study streaks, and workload balance.</p>
+                        <p class="text-zinc-500 dark:text-zinc-400 text-sm">Find what is due next, choose today’s focus, and check the week’s workload.</p>
                     </div>
                     <button type="button" onclick="openQuickAddModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-md flex items-center gap-1.5 shrink-0">
-                        <span>⚡</span> + Quick Add Task
+                        + Quick Add Task
                     </button>
                 </div>
 
-                <!-- PWA Install Banner (shown by JS when browser supports it) -->
-                <div id="pwaInstallBanner" class="hidden mb-6 max-w-xl">
-                    <div class="bg-white dark:bg-brand-800 border border-indigo-200 dark:border-indigo-700/60 rounded-2xl shadow-2xl p-3 flex items-center gap-2">
-                        <img src="assets/icons/icon-72x72.png" alt="DueVinci" class="hidden sm:block w-12 h-12 rounded-xl shrink-0 shadow-md">
-                        <div class="flex-1 min-w-0">
-                            <p class="font-bold text-sm text-zinc-900 dark:text-white">Install DueVinci</p>
-                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">Add to your home screen for quick access</p>
-                            <div class="flex items-center gap-2 mt-2.5">
-                                <button id="pwaInstallBtn" type="button" onclick="window.triggerPWAInstall()" class="min-h-[44px] px-2 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition shadow-sm">Install</button>
-                                <button type="button" onclick="window.dismissPWABanner()" class="min-h-[44px] px-2 py-1.5 text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 font-medium transition">Not now</button>
-                            </div>
-                        </div>
-                        <button type="button" aria-label="Dismiss install prompt" onclick="window.dismissPWABanner()" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-300 hover:text-zinc-700 dark:hover:text-white transition shrink-0 self-start">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                        </button>
-                    </div>
-                </div>
-
-                <section id="importerPollCard" class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-sm dark:border-amber-900/60 dark:bg-amber-950/20" aria-labelledby="importerPollHeading">
-                    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                        <div class="min-w-0">
-                            <p class="text-[11px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">Help shape the importer</p>
-                            <h3 id="importerPollHeading" class="mt-1 text-base font-black text-zinc-900 dark:text-white">Which import paths would you use?</h3>
-                            <p class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">Select all that interest you. Your anonymous vote helps us prioritize the next integration.</p>
-                        </div>
-                        <div class="w-full shrink-0 sm:max-w-xs">
-                            <fieldset id="importerPollOptions" class="grid gap-2 text-xs text-zinc-700 dark:text-zinc-200">
-                                <legend class="sr-only">Choose one or more preferred import methods</legend>
-                                <label class="flex items-center gap-2"><input type="checkbox" name="importerPreference" value="extension" class="h-4 w-4 accent-amber-600"> Browser extension</label>
-                                <label class="flex items-center gap-2"><input type="checkbox" name="importerPreference" value="api" class="h-4 w-4 accent-amber-600"> Direct school API</label>
-                                <label class="flex items-center gap-2"><input type="checkbox" name="importerPreference" value="gemini" class="h-4 w-4 accent-amber-600"> Gemini syllabus setup</label>
-                                <label class="flex items-center gap-2"><input type="checkbox" name="importerPreference" value="unsure" class="h-4 w-4 accent-amber-600"> Not sure yet</label>
-                            </fieldset>
-                            <div class="mt-3 flex flex-wrap items-center gap-3">
-                                <button type="button" id="submitImporterPoll" class="rounded-lg bg-amber-500 px-3 py-2 text-[11px] font-bold text-white hover:bg-amber-600">Vote anonymously</button>
-                                <span id="importerPollStatus" class="text-[11px] text-zinc-500 dark:text-zinc-400" role="status" aria-live="polite"></span>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-                
                 <div id="dashboardWidgets" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
                     <section id="upNextWidget" data-dashboard-widget="up_next" class="bg-zinc-50 dark:bg-brand-800 p-6 rounded-2xl border border-zinc-200 dark:border-brand-700 transition-colors duration-200 space-y-4">
-                        <div class="flex items-center justify-between">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
                             <h3 class="text-md font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
                                 <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Up Next
                             </h3>
-                            <div class="flex items-center gap-1" role="group" aria-label="Filter upcoming coursework">
-                                <button type="button" id="filter-priority-all" aria-pressed="true" onclick="filterDashboardUpNext('all')" class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm transition">All</button>
-                                <button type="button" id="filter-priority-high" aria-pressed="false" onclick="filterDashboardUpNext('high')" class="px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-200 dark:bg-brand-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-300 dark:hover:bg-brand-600 transition">🔥 Urgent</button>
-                                <button type="button" id="filter-priority-medium" aria-pressed="false" onclick="filterDashboardUpNext('medium')" class="px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-200 dark:bg-brand-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-300 dark:hover:bg-brand-600 transition">⚡ Normal</button>
-                                <button type="button" id="filter-priority-low" aria-pressed="false" onclick="filterDashboardUpNext('low')" class="px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-200 dark:bg-brand-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-300 dark:hover:bg-brand-600 transition">🌱 Low</button>
+                            <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Filter upcoming coursework">
+                                <button type="button" id="filter-priority-all" aria-pressed="true" onclick="filterDashboardUpNext('all')" class="min-h-[44px] rounded-lg bg-indigo-700 px-2.5 py-1 text-xs font-bold text-white transition">All</button>
+                                <button type="button" id="filter-priority-high" aria-pressed="false" onclick="filterDashboardUpNext('high')" class="min-h-[44px] rounded-lg px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-300 dark:bg-brand-700 dark:text-zinc-200 dark:hover:bg-brand-600">Urgent</button>
+                                <button type="button" id="filter-priority-medium" aria-pressed="false" onclick="filterDashboardUpNext('medium')" class="min-h-[44px] rounded-lg px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-300 dark:bg-brand-700 dark:text-zinc-200 dark:hover:bg-brand-600">Normal</button>
+                                <button type="button" id="filter-priority-low" aria-pressed="false" onclick="filterDashboardUpNext('low')" class="min-h-[44px] rounded-lg px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-300 dark:bg-brand-700 dark:text-zinc-200 dark:hover:bg-brand-600">Low</button>
                             </div>
                         </div>
                         <p class="-mt-2 text-[11px] text-zinc-500 dark:text-zinc-400">Weekly-paced classes show work for the week you are progressing through.</p>
@@ -301,6 +268,47 @@
                     <!-- AI Study Plan & Workload Balancer Widget -->
                     <div id="studyPlanWidgetContainer" data-dashboard-widget="study_plan" class="lg:col-span-2"></div>
                 </div>
+
+                <!-- Optional app prompts stay below the coursework and planning views. -->
+                <div id="pwaInstallBanner" class="hidden mb-6 max-w-xl">
+                    <div class="bg-white dark:bg-brand-800 border border-indigo-200 dark:border-indigo-700/60 rounded-xl p-3 flex items-center gap-2">
+                        <img src="assets/icons/icon-72x72.png" alt="DueVinci" class="hidden sm:block w-12 h-12 rounded-lg shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <p class="font-bold text-sm text-zinc-900 dark:text-white">Install DueVinci</p>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">Add to your home screen for quick access</p>
+                            <div class="mt-2.5 flex items-center gap-2">
+                                <button id="pwaInstallBtn" type="button" onclick="window.triggerPWAInstall()" class="min-h-[44px] rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-800">Install</button>
+                                <button type="button" onclick="window.dismissPWABanner()" class="min-h-[44px] px-2 py-1.5 text-xs font-medium text-zinc-600 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white">Not now</button>
+                            </div>
+                        </div>
+                        <button type="button" aria-label="Dismiss install prompt" onclick="window.dismissPWABanner()" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-zinc-600 transition hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white shrink-0 self-start">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <section id="importerPollCard" class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-900/60 dark:bg-amber-950/20" aria-labelledby="importerPollHeading">
+                    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-300">Help shape the importer</p>
+                            <h3 id="importerPollHeading" class="mt-1 text-base font-bold text-zinc-900 dark:text-white">Which import paths would you use?</h3>
+                            <p class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">Select all that interest you. Your anonymous vote helps us prioritize the next integration.</p>
+                        </div>
+                        <div class="w-full shrink-0 sm:max-w-xs">
+                            <fieldset id="importerPollOptions" class="grid gap-2 text-xs text-zinc-700 dark:text-zinc-200">
+                                <legend class="sr-only">Choose one or more preferred import methods</legend>
+                                <label class="flex min-h-[44px] items-center gap-2"><input type="checkbox" name="importerPreference" value="extension" class="h-4 w-4 accent-amber-700"> Browser extension</label>
+                                <label class="flex min-h-[44px] items-center gap-2"><input type="checkbox" name="importerPreference" value="api" class="h-4 w-4 accent-amber-700"> Direct school API</label>
+                                <label class="flex min-h-[44px] items-center gap-2"><input type="checkbox" name="importerPreference" value="gemini" class="h-4 w-4 accent-amber-700"> Gemini syllabus setup</label>
+                                <label class="flex min-h-[44px] items-center gap-2"><input type="checkbox" name="importerPreference" value="unsure" class="h-4 w-4 accent-amber-700"> Not sure yet</label>
+                            </fieldset>
+                            <div class="mt-3 flex flex-wrap items-center gap-3">
+                                <button type="button" id="submitImporterPoll" class="min-h-[44px] rounded-lg bg-amber-800 px-3 py-2 text-[11px] font-bold text-white hover:bg-amber-900">Vote anonymously</button>
+                                <span id="importerPollStatus" class="text-[11px] text-zinc-500 dark:text-zinc-400" role="status" aria-live="polite"></span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </main>
         </div>
     </div>
@@ -308,7 +316,7 @@
     <!-- Modular Settings Modal -->
     <div id="settingsModal" aria-hidden="true" onclick="if (event.target === this) closeSettingsModal()" class="hidden fixed inset-0 bg-zinc-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle" class="bg-white dark:bg-brand-800 border border-zinc-200 dark:border-brand-600 w-full max-w-2xl rounded-2xl shadow-2xl flex flex-col sm:flex-row overflow-hidden min-h-0 max-h-[90vh]">
-            <div class="w-full sm:w-48 bg-zinc-50 dark:bg-brand-900 border-b sm:border-b-0 sm:border-r border-zinc-200 dark:border-brand-700 p-3 sm:p-4 shrink-0 flex flex-col justify-between">
+            <div class="w-full min-h-0 overflow-y-auto sm:w-48 bg-zinc-50 dark:bg-brand-900 border-b sm:border-b-0 sm:border-r border-zinc-200 dark:border-brand-700 p-3 sm:p-4 shrink-0 flex flex-col justify-between">
                 <div>
                     <h3 id="settingsModalTitle" class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-4 px-2">Settings</h3>
                     <nav class="flex gap-1 overflow-x-auto sm:block sm:space-y-1" aria-label="Settings sections">
@@ -317,14 +325,14 @@
                         <button type="button" onclick="switchSettingsTab('study')" class="shrink-0 sm:w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-brand-700 transition" id="tab-study">Study & Reminders</button>
                         <button type="button" onclick="switchSettingsTab('backup')" class="shrink-0 sm:w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-brand-700 transition" id="tab-backup">Cloud & Backup</button>
                         <button type="button" onclick="switchSettingsTab('privacy')" class="shrink-0 sm:w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-brand-700 transition" id="tab-privacy">Privacy & AI</button>
-                        <button type="button" onclick="switchSettingsTab('canvas')" class="shrink-0 sm:w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-brand-700 transition" id="tab-canvas">💳 Subscription</button>
+                        <button type="button" onclick="switchSettingsTab('canvas')" class="shrink-0 sm:w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-brand-700 transition" id="tab-canvas">Subscription</button>
                     </nav>
                 </div>
                 <div class="pt-4 border-t border-zinc-200/60 dark:border-brand-700/60 text-[11px] space-y-1 px-1">
-                    <button type="button" onclick="openWhatsNewModal()" class="block text-left text-indigo-600 hover:underline dark:text-indigo-400 font-bold">What's New ✨</button>
-                    <a href="https://github.com/saappleg/duevinci-coursework-importer" target="_blank" rel="noopener noreferrer" class="block text-violet-600 hover:underline dark:text-violet-400 font-bold">Coursework Importer Beta ↗</a>
-                    <a href="legal/privacy.html" class="block text-zinc-500 hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400 font-medium">Privacy Policy ↗</a>
-                    <a href="legal/terms.html" class="block text-zinc-500 hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400 font-medium">Terms of Use ↗</a>
+                    <button type="button" onclick="openWhatsNewModal()" class="block text-left text-indigo-600 hover:underline dark:text-indigo-400 font-bold">What's New</button>
+                    <a href="https://github.com/saappleg/duevinci-coursework-importer" target="_blank" rel="noopener noreferrer" class="block text-violet-600 hover:underline dark:text-violet-400 font-bold">Coursework Importer Beta</a>
+                    <a href="legal/privacy.html" class="block text-zinc-500 hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400 font-medium">Privacy Policy</a>
+                    <a href="legal/terms.html" class="block text-zinc-500 hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400 font-medium">Terms of Use</a>
                 </div>
             </div>
             <div class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
@@ -343,10 +351,10 @@
                             <p class="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">Shown in your profile menu. Your email remains private.</p>
                         </div>
                         <div>
-                            <label for="profileAvatarInput" class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-2">Profile photo</label>
+                            <p id="profileAvatarHelp" class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-2">Profile photo</p>
                             <div class="flex items-center gap-3">
-                                <label class="cursor-pointer rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition">Upload photo
-                                    <input id="profileAvatarInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
+                                <label for="profileAvatarInput" class="cursor-pointer rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-2 dark:focus-within:ring-offset-brand-800">Upload photo
+                                    <input id="profileAvatarInput" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="profileAvatarHelp" class="sr-only">
                                 </label>
                                 <button type="button" onclick="removeProfileAvatar()" class="text-xs font-semibold text-zinc-500 hover:text-red-600 dark:text-zinc-400">Remove</button>
                                 <span class="text-[11px] text-zinc-400">JPG, PNG, or WebP · up to 2 MB</span>
@@ -378,9 +386,9 @@
                     <div class="pt-4 border-t border-zinc-200 dark:border-brand-700 flex items-center justify-between p-4 bg-zinc-50 dark:bg-brand-900 rounded-xl">
                         <div>
                             <div class="font-bold text-sm text-zinc-900 dark:text-white flex items-center gap-1.5">
-                                <span>🔑</span> Passkeys & Biometric Login
+                                    Passkeys & Biometric Login
                             </div>
-                            <div class="text-xs text-zinc-500 dark:text-zinc-400">Log in seamlessly using Touch ID, Face ID, or Windows Hello</div>
+                            <div class="text-xs text-zinc-500 dark:text-zinc-400">Sign in with Touch ID, Face ID, or Windows Hello</div>
                         </div>
                         <button type="button" onclick="registerPasskey()" class="px-3 py-1.5 bg-zinc-900 dark:bg-zinc-100 hover:opacity-90 text-white dark:text-zinc-900 rounded-lg text-xs font-bold transition shadow-sm flex items-center gap-1">
                             + Register Passkey
@@ -393,7 +401,7 @@
                             <div class="font-bold text-sm text-zinc-900 dark:text-white">Interactive Walkthrough</div>
                             <div class="text-xs text-zinc-500 dark:text-zinc-400">Relaunch the step-by-step tour anytime</div>
                         </div>
-                        <button type="button" onclick="replayTourFromSettings()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition shadow-sm">Replay Tour 🎓</button>
+                        <button type="button" onclick="replayTourFromSettings()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition shadow-sm">Replay Tour</button>
                     </div>
 
                     <!-- Danger Zone: Self-Service Deletion -->
@@ -421,9 +429,9 @@
                     <div class="max-w-sm">
                             <label for="themeSelect" class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-2">Theme Preference</label>
                             <select id="themeSelect" onchange="changeTheme(this.value)" class="w-full border border-zinc-300 dark:border-brand-600 dark:bg-brand-900 dark:text-white rounded-lg p-3 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-brand-900 cursor-pointer shadow-sm">
-                            <option value="system">💻 Follow System</option>
-                            <option value="light">☀️ Light Mode</option>
-                            <option value="dark">🌙 Dark Mode</option>
+                            <option value="system">Follow System</option>
+                            <option value="light">Light Mode</option>
+                            <option value="dark">Dark Mode</option>
                         </select>
                     </div>
                 </div>
@@ -440,12 +448,12 @@
                     <div class="p-4 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200 dark:border-brand-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div>
                             <div class="font-bold text-sm text-zinc-900 dark:text-white flex items-center gap-1.5">
-                                <span class="text-emerald-500">🟢</span> Supabase Cloud Database Sync
+                                Supabase Cloud Database Sync
                             </div>
                             <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Save queued offline changes, then load your latest cloud courses and assignments.</div>
                         </div>
                         <button type="button" onclick="syncDataWithSupabase()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-xs shrink-0 flex items-center gap-1.5">
-                            <span>🔄</span> Sync Pending & Refresh
+                            Sync Pending & Refresh
                         </button>
                     </div>
 
@@ -453,7 +461,7 @@
                         <div class="p-4 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200 dark:border-brand-700 space-y-3">
                             <div>
                                 <h4 class="font-bold text-sm text-zinc-900 dark:text-white flex items-center gap-1.5">
-                                    <span>📥</span> Export JSON Backup
+                                    Export JSON Backup
                                 </h4>
                                 <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Download a portable JSON archive of all your courses, assignments, custom events, timers, and preferences.</p>
                             </div>
@@ -465,13 +473,13 @@
                         <div class="p-4 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200 dark:border-brand-700 space-y-3">
                             <div>
                                 <h4 class="font-bold text-sm text-zinc-900 dark:text-white flex items-center gap-1.5">
-                                    <span>📤</span> Restore from Backup
+                                    Restore from Backup
                                 </h4>
                                 <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Select a previously exported DueVinci JSON file to restore and sync courses and assignments back into Supabase.</p>
                             </div>
-                            <label class="w-full py-2 px-3 bg-zinc-200 hover:bg-zinc-300 dark:bg-brand-700 dark:hover:bg-brand-600 text-zinc-800 dark:text-zinc-200 rounded-lg text-xs font-bold transition cursor-pointer text-center block">
+                            <label for="backupRestoreInput" class="w-full py-2 px-3 bg-zinc-200 hover:bg-zinc-300 dark:bg-brand-700 dark:hover:bg-brand-600 text-zinc-800 dark:text-zinc-200 rounded-lg text-xs font-bold transition cursor-pointer text-center block focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-2 dark:focus-within:ring-offset-brand-900">
                                 Choose JSON File to Restore
-                                <input type="file" accept=".json,application/json" onchange="importUserDataJSON(this)" class="hidden">
+                                <input id="backupRestoreInput" type="file" accept=".json,application/json" onchange="importUserDataJSON(this)" class="sr-only">
                             </label>
                         </div>
                     </div>
@@ -488,7 +496,7 @@
                         <!-- Gemini AI Card -->
                         <div class="p-4 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200 dark:border-brand-700 space-y-2">
                             <div class="flex items-center gap-2 font-bold text-sm text-indigo-600 dark:text-indigo-400">
-                                <span>🤖</span> Google Gemini AI Processing
+                                Google Gemini AI Processing
                             </div>
                             <p class="text-zinc-600 dark:text-zinc-300 leading-relaxed">
                                 <strong>What is sent:</strong> Only uploaded syllabus text or schedule screenshots strictly for automated assignment parsing.<br>
@@ -500,7 +508,7 @@
                         <!-- Supabase Storage & Backups Card -->
                         <div class="p-4 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200 dark:border-brand-700 space-y-2">
                             <div class="flex items-center gap-2 font-bold text-sm text-indigo-600 dark:text-indigo-400">
-                                <span>🛡️</span> Data Retention & Supabase Backups
+                                Data Retention & Supabase Backups
                             </div>
                             <p class="text-zinc-600 dark:text-zinc-300 leading-relaxed">
                                 <strong>Active Storage:</strong> Encrypted PostgreSQL with Row Level Security (RLS) guarantees total account isolation.<br>
@@ -516,8 +524,8 @@
                                 <div class="text-[11px] text-zinc-500 dark:text-zinc-400">Review our complete data retention and terms documentation.</div>
                             </div>
                             <div class="flex gap-2 shrink-0">
-                                <a href="legal/privacy.html" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-xs transition">Privacy Policy ↗</a>
-                                <a href="legal/terms.html" class="px-3 py-1.5 bg-zinc-200 hover:bg-zinc-300 dark:bg-brand-700 dark:hover:bg-brand-600 text-zinc-800 dark:text-zinc-200 rounded-lg font-bold text-xs transition">Terms of Use ↗</a>
+                                <a href="legal/privacy.html" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-xs transition">Privacy Policy</a>
+                                <a href="legal/terms.html" class="px-3 py-1.5 bg-zinc-200 hover:bg-zinc-300 dark:bg-brand-700 dark:hover:bg-brand-600 text-zinc-800 dark:text-zinc-200 rounded-lg font-bold text-xs transition">Terms of Use</a>
                             </div>
                         </div>
                     </div>
@@ -538,11 +546,11 @@
                     <!-- Subscription Status Banner -->
                     <div id="canvasSubscriptionArea" class="p-4 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200 dark:border-brand-700 space-y-3">
                         <div class="flex items-center justify-between">
-                            <div class="font-bold text-sm text-zinc-900 dark:text-white flex items-center gap-1.5">🎟️ Subscription Status</div>
+                            <div class="font-bold text-sm text-zinc-900 dark:text-white">Subscription Status</div>
                             <span id="canvasSubBadge" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-zinc-200 dark:bg-brand-700 text-zinc-500 dark:text-zinc-400">Loading…</span>
                         </div>
                         <p id="canvasSubMsg" class="text-xs text-zinc-500 dark:text-zinc-400">Checking your plan…</p>
-                        <button id="canvasStartTrialBtn" type="button" onclick="handleCanvasStartTrial()" class="hidden w-full py-2 px-4 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-indigo-500/20 transition flex items-center justify-center gap-2">
+                        <button id="canvasStartTrialBtn" type="button" onclick="handleCanvasStartTrial()" class="hidden w-full py-2 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-2">
                             Start 30-Day Free Trial — No Card Required
                         </button>
                         <div id="canvasCheckoutOptions" class="hidden space-y-2">
@@ -558,7 +566,7 @@
                     <!-- SNHU Brightspace Calendar Sync -->
                     <div id="brightspaceSyncArea" class="hidden p-4 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200 dark:border-brand-700 space-y-3">
                         <div>
-                            <div class="font-bold text-sm text-zinc-900 dark:text-white">🏫 SNHU Brightspace Calendar</div>
+                            <div class="font-bold text-sm text-zinc-900 dark:text-white">SNHU Brightspace Calendar</div>
                             <p class="mt-1 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">Sync SNHU calendar events and assignment due dates into your DueVinci calendar. This calendar feed does not create course records or Smart Plan tasks.</p>
                         </div>
                         <form id="brightspaceConnectArea" onsubmit="event.preventDefault(); connectBrightspaceCalendar()" class="space-y-2">
@@ -589,7 +597,7 @@
 
                     <!-- Canvas Connector Form -->
                     <form id="canvasConnectorArea" onsubmit="event.preventDefault(); handleCanvasConnect()" class="hidden p-4 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200 dark:border-brand-700 space-y-4">
-                        <div class="font-bold text-sm text-zinc-900 dark:text-white">🔗 Connect Your Canvas Instance</div>
+                        <div class="font-bold text-sm text-zinc-900 dark:text-white">Connect Your Canvas Instance</div>
                         <div id="canvasConnectorMsg" class="hidden text-xs rounded-lg px-3 py-2 border"></div>
                         <div>
                             <label for="canvasDomainInput" class="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1.5">Canvas Instance URL</label>

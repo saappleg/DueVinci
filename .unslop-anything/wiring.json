@@ -1,0 +1,2163 @@
+{
+  "version": 1,
+  "targets": [
+    "index.html",
+    "calendar/index.html",
+    "grades/index.html",
+    "js/app.js",
+    "js/modules/auth.js",
+    "js/modules/tour.js",
+    "js/modules/ui.js",
+    "js/modules/offlineDb.js",
+    "js/modules/navigation.js",
+    "js/modules/academics.js",
+    "js/modules/preferences.js",
+    "js/modules/reminders.js",
+    "supabase/functions/send-due-reminders/index.ts",
+    "legal/privacy.html"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "index.html",
+      "file": "index.html",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "assets/vendor/driver.css",
+      "line": 13,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "assets/css/greek-theme.css",
+      "line": 23,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "assets/css/renaissance-theme.css",
+      "line": 24,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "assets/css/degree-theme.css",
+      "line": 25,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "assets/css/tailwind.css",
+      "line": 26,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "manifest.json",
+      "line": 27,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "assets/icons/icon-32x32.png",
+      "line": 28,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "assets/icons/icon-16x16.png",
+      "line": 29,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "assets/icons/icon-192x192.png",
+      "line": 30,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "legal/terms.html",
+      "line": 89,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "legal/privacy.html",
+      "line": 90,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "about/",
+      "line": 114,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://github.com/saappleg/duevinci-coursework-importer",
+      "line": 140,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://github.com/saappleg/duevinci-coursework-importer",
+      "line": 325,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "legal/privacy.html",
+      "line": 326,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "legal/terms.html",
+      "line": 327,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "legal/privacy.html",
+      "line": 519,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "legal/terms.html",
+      "line": 520,
+      "file": "index.html"
+    },
+    {
+      "kind": "field",
+      "value": "importerPreference",
+      "line": 264,
+      "file": "index.html"
+    },
+    {
+      "kind": "field",
+      "value": "importerPreference",
+      "line": 265,
+      "file": "index.html"
+    },
+    {
+      "kind": "field",
+      "value": "importerPreference",
+      "line": 266,
+      "file": "index.html"
+    },
+    {
+      "kind": "field",
+      "value": "importerPreference",
+      "line": 267,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onsubmit event.preventDefault",
+      "line": 44,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick signUpWithEmail",
+      "line": 51,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick signInWithGoogle",
+      "line": 58,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick signInWithPasskey",
+      "line": 74,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick toggleSidebar",
+      "line": 199,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick logout",
+      "line": 219,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick openQuickAddModal",
+      "line": 231,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick window.triggerPWAInstall",
+      "line": 244,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick window.dismissPWABanner",
+      "line": 245,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick window.dismissPWABanner",
+      "line": 248,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick filterDashboardUpNext",
+      "line": 284,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick filterDashboardUpNext",
+      "line": 285,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick filterDashboardUpNext",
+      "line": 286,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick filterDashboardUpNext",
+      "line": 287,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick if",
+      "line": 309,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick switchSettingsTab",
+      "line": 315,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick switchSettingsTab",
+      "line": 316,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick switchSettingsTab",
+      "line": 317,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick switchSettingsTab",
+      "line": 318,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick switchSettingsTab",
+      "line": 319,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick switchSettingsTab",
+      "line": 320,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick openWhatsNewModal",
+      "line": 324,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick closeSettingsModal",
+      "line": 331,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick removeProfileAvatar",
+      "line": 351,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick registerPasskey",
+      "line": 385,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick replayTourFromSettings",
+      "line": 396,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick confirmAccountDeletion",
+      "line": 408,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onchange changeTheme",
+      "line": 423,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick syncDataWithSupabase",
+      "line": 447,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick exportUserDataJSON",
+      "line": 460,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onchange importUserDataJSON",
+      "line": 474,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick handleCanvasStartTrial",
+      "line": 545,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick handleCanvasCheckout",
+      "line": 551,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick handleCanvasCheckout",
+      "line": 552,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick handleCanvasBillingPortal",
+      "line": 555,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onsubmit event.preventDefault",
+      "line": 564,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick disconnectBrightspaceCalendar",
+      "line": 577,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick syncBrightspaceCalendar",
+      "line": 580,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onsubmit event.preventDefault",
+      "line": 591,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick handleCanvasConnectMock",
+      "line": 606,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick handleCanvasDisconnect",
+      "line": 622,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick openCanvasSyncModal",
+      "line": 624,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick if",
+      "line": 631,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick closeCanvasSyncModal",
+      "line": 638,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick closeCanvasSyncModal",
+      "line": 650,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick handleCanvasSyncConfirm",
+      "line": 651,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "authScreen",
+      "line": 39,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "emailAuthForm",
+      "line": 44,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "authEmail",
+      "line": 46,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "authPassword",
+      "line": 48,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "authMessage",
+      "line": 54,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "passkeySignInSection",
+      "line": 65,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "passkeySignInBtn",
+      "line": 72,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "publicProHeading",
+      "line": 106,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "appScreen",
+      "line": 119,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "importerBetaModal",
+      "line": 124,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "importerBetaTitle",
+      "line": 131,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "whatsNewModal",
+      "line": 160,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "whatsNewTitle",
+      "line": 163,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "dashboardGrid",
+      "line": 225,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "pwaInstallBanner",
+      "line": 237,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "pwaInstallBtn",
+      "line": 244,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "importerPollCard",
+      "line": 254,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "importerPollHeading",
+      "line": 258,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "importerPollOptions",
+      "line": 262,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "submitImporterPoll",
+      "line": 270,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "importerPollStatus",
+      "line": 271,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "dashboardWidgets",
+      "line": 277,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "upNextWidget",
+      "line": 278,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filter-priority-all",
+      "line": 284,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filter-priority-high",
+      "line": 285,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filter-priority-medium",
+      "line": 286,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filter-priority-low",
+      "line": 287,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "upNextList",
+      "line": 291,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "goalsWidget",
+      "line": 294,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "goalsList",
+      "line": 298,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "studyPlanWidgetContainer",
+      "line": 302,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "settingsModal",
+      "line": 309,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "settingsModalTitle",
+      "line": 313,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tab-profile",
+      "line": 315,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tab-appearance",
+      "line": 316,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tab-study",
+      "line": 317,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tab-backup",
+      "line": 318,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tab-privacy",
+      "line": 319,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tab-canvas",
+      "line": 320,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "content-profile",
+      "line": 334,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "settingsForm",
+      "line": 339,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "profileDisplayName",
+      "line": 342,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "profileAvatarInput",
+      "line": 349,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "avatarMsg",
+      "line": 354,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "profileAvatarBadgeSelect",
+      "line": 358,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "profileBadgeMsg",
+      "line": 363,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "profileEmail",
+      "line": 367,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "profilePassword",
+      "line": 371,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "settingsMsg",
+      "line": 374,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "content-appearance",
+      "line": 416,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "themeSelect",
+      "line": 423,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "content-study",
+      "line": 431,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "content-backup",
+      "line": 434,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "content-privacy",
+      "line": 481,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "content-canvas",
+      "line": 527,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasSubscriptionArea",
+      "line": 539,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasSubBadge",
+      "line": 542,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasSubMsg",
+      "line": 544,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasStartTrialBtn",
+      "line": 545,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasCheckoutOptions",
+      "line": 548,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasManageBillingBtn",
+      "line": 555,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "brightspaceSyncArea",
+      "line": 559,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "brightspaceConnectArea",
+      "line": 564,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "brightspaceFeedUrlInput",
+      "line": 571,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "brightspaceConnectButton",
+      "line": 572,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "brightspaceConnectedArea",
+      "line": 574,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "brightspaceDisconnectButton",
+      "line": 577,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "brightspaceLastSynced",
+      "line": 579,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "brightspaceSyncButton",
+      "line": 580,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "brightspaceSyncMessage",
+      "line": 582,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasOnboardingArea",
+      "line": 586,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasOnboardingSteps",
+      "line": 587,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasConnectorArea",
+      "line": 591,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasConnectorMsg",
+      "line": 593,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasDomainInput",
+      "line": 596,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasTokenInput",
+      "line": 600,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasConnectBtn",
+      "line": 603,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasMockConnectBtn",
+      "line": 606,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasMockConnectHint",
+      "line": 609,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasSyncTriggerArea",
+      "line": 613,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasConnectedDomain",
+      "line": 619,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasLastSynced",
+      "line": 620,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasSyncModal",
+      "line": 631,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasSyncModalTitle",
+      "line": 635,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasSyncModalMsg",
+      "line": 640,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasCourseList",
+      "line": 641,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasSyncCount",
+      "line": 648,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvasSyncConfirmBtn",
+      "line": 651,
+      "file": "index.html"
+    },
+    {
+      "kind": "file",
+      "value": "calendar/index.html",
+      "file": "calendar/index.html",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "../assets/vendor/driver.css",
+      "line": 12,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "link",
+      "value": "../manifest.json",
+      "line": 24,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "link",
+      "value": "../assets/icons/icon-32x32.png",
+      "line": 25,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "link",
+      "value": "../assets/icons/icon-16x16.png",
+      "line": 26,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "link",
+      "value": "../assets/icons/icon-192x192.png",
+      "line": 27,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "link",
+      "value": "../assets/css/greek-theme.css",
+      "line": 28,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "link",
+      "value": "../assets/css/renaissance-theme.css",
+      "line": 29,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "link",
+      "value": "../assets/css/degree-theme.css",
+      "line": 30,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "link",
+      "value": "../assets/css/tailwind.css",
+      "line": 31,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick toggleSidebar",
+      "line": 47,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick logout",
+      "line": 67,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick exportToICS",
+      "line": 81,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick document.getElementById",
+      "line": 84,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onchange importICSFile",
+      "line": 87,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick openEventModal",
+      "line": 88,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick if",
+      "line": 104,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick closeEventModal",
+      "line": 108,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "appScreen",
+      "line": 39,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "calendarMain",
+      "line": 74,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "calendarImportFile",
+      "line": 87,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "calendarImportStatus",
+      "line": 94,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "calendar",
+      "line": 97,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "eventModal",
+      "line": 104,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "eventModalTitle",
+      "line": 107,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "customEventForm",
+      "line": 110,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "eventTitle",
+      "line": 113,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "eventCourseSelect",
+      "line": 117,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "eventStartDate",
+      "line": 124,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "eventEndDate",
+      "line": 128,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "customEventStatus",
+      "line": 131,
+      "file": "calendar/index.html"
+    },
+    {
+      "kind": "file",
+      "value": "grades/index.html",
+      "file": "grades/index.html",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "../assets/vendor/driver.css",
+      "line": 12,
+      "file": "grades/index.html"
+    },
+    {
+      "kind": "link",
+      "value": "../manifest.json",
+      "line": 19,
+      "file": "grades/index.html"
+    },
+    {
+      "kind": "link",
+      "value": "../assets/icons/icon-32x32.png",
+      "line": 20,
+      "file": "grades/index.html"
+    },
+    {
+      "kind": "link",
+      "value": "../assets/icons/icon-16x16.png",
+      "line": 21,
+      "file": "grades/index.html"
+    },
+    {
+      "kind": "link",
+      "value": "../assets/icons/icon-192x192.png",
+      "line": 22,
+      "file": "grades/index.html"
+    },
+    {
+      "kind": "link",
+      "value": "../assets/css/greek-theme.css",
+      "line": 23,
+      "file": "grades/index.html"
+    },
+    {
+      "kind": "link",
+      "value": "../assets/css/renaissance-theme.css",
+      "line": 24,
+      "file": "grades/index.html"
+    },
+    {
+      "kind": "link",
+      "value": "../assets/css/degree-theme.css",
+      "line": 25,
+      "file": "grades/index.html"
+    },
+    {
+      "kind": "link",
+      "value": "../assets/css/tailwind.css",
+      "line": 26,
+      "file": "grades/index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick toggleSidebar",
+      "line": 42,
+      "file": "grades/index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick logout",
+      "line": 66,
+      "file": "grades/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "appScreen",
+      "line": 34,
+      "file": "grades/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "gpaBadgeContainer",
+      "line": 62,
+      "file": "grades/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "cumulativeGpaVal",
+      "line": 64,
+      "file": "grades/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "gradesMain",
+      "line": 73,
+      "file": "grades/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "gradesContainer",
+      "line": 81,
+      "file": "grades/index.html"
+    },
+    {
+      "kind": "file",
+      "value": "js/app.js",
+      "file": "js/app.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "js/modules/auth.js",
+      "file": "js/modules/auth.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "js/modules/tour.js",
+      "file": "js/modules/tour.js",
+      "line": 1
+    },
+    {
+      "kind": "id",
+      "value": "onboardingAddClass",
+      "line": 77,
+      "file": "js/modules/tour.js"
+    },
+    {
+      "kind": "id",
+      "value": "onboardingImportSyllabus",
+      "line": 78,
+      "file": "js/modules/tour.js"
+    },
+    {
+      "kind": "id",
+      "value": "onboardingWorkspace",
+      "line": 79,
+      "file": "js/modules/tour.js"
+    },
+    {
+      "kind": "id",
+      "value": "onboardingTutor",
+      "line": 80,
+      "file": "js/modules/tour.js"
+    },
+    {
+      "kind": "id",
+      "value": "onboardingTour",
+      "line": 83,
+      "file": "js/modules/tour.js"
+    },
+    {
+      "kind": "id",
+      "value": "onboardingDismiss",
+      "line": 84,
+      "file": "js/modules/tour.js"
+    },
+    {
+      "kind": "id",
+      "value": "whatsNewTitle",
+      "line": 203,
+      "file": "js/modules/tour.js"
+    },
+    {
+      "kind": "id",
+      "value": "importerBetaTitle",
+      "line": 286,
+      "file": "js/modules/tour.js"
+    },
+    {
+      "kind": "file",
+      "value": "js/modules/ui.js",
+      "file": "js/modules/ui.js",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "https://github.com/saappleg/duevinci-coursework-importer",
+      "line": 501,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "link",
+      "value": "https://github.com/saappleg/DueVinci/issues",
+      "line": 1178,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "link",
+      "value": "https://github.com/saappleg/DueVinci/issues",
+      "line": 1185,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "link",
+      "value": "https://github.com/saappleg/DueVinci",
+      "line": 1192,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "link",
+      "value": "index.html",
+      "line": 1399,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "link",
+      "value": "index.html",
+      "line": 1409,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "link",
+      "value": "_",
+      "line": 1277,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "degreeThemeSelect",
+      "line": 362,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "weekStartDaySelect",
+      "line": 367,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "dateFormatSelect",
+      "line": 374,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "gpaScaleSelect",
+      "line": 382,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "nursingHubToggleHelp",
+      "line": 390,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "nursingHubToggleDetails",
+      "line": 391,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "nursingHubEnabled",
+      "line": 391,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "alarmSoundSelect",
+      "line": 438,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "muteAlarmSwitch",
+      "line": 447,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "ambientNoiseSelect",
+      "line": 452,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "remindersEnabled",
+      "line": 459,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "reminderSchedule",
+      "line": 460,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "reminderSettingsMsg",
+      "line": 462,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "studyCalibrationEnabled",
+      "line": 465,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "studyCalibrationSettingsMsg",
+      "line": 467,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "lmsChangeAlertsEnabled",
+      "line": 471,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "lmsChangeAlertsMsg",
+      "line": 473,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "tab-profile",
+      "line": 491,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "tab-appearance",
+      "line": 492,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "tab-study",
+      "line": 493,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "tab-backup",
+      "line": 494,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "tab-privacy",
+      "line": 495,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "tab-canvas",
+      "line": 496,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "content-profile",
+      "line": 510,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "settingsModalTitle",
+      "line": 512,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "settingsForm",
+      "line": 515,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "profileDisplayName",
+      "line": 518,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "profileAvatarInput",
+      "line": 525,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "avatarMsg",
+      "line": 530,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "profileAvatarBadgeSelect",
+      "line": 534,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "profileBadgeMsg",
+      "line": 539,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "profileEmail",
+      "line": 543,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "profilePassword",
+      "line": 547,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "settingsMsg",
+      "line": 550,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "content-appearance",
+      "line": 589,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "themeSelect",
+      "line": 596,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "content-study",
+      "line": 604,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "content-backup",
+      "line": 607,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "content-privacy",
+      "line": 654,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "content-canvas",
+      "line": 694,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasSubscriptionArea",
+      "line": 706,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasSubBadge",
+      "line": 709,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasSubMsg",
+      "line": 711,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasStartTrialBtn",
+      "line": 712,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasCheckoutOptions",
+      "line": 715,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasManageBillingBtn",
+      "line": 723,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasOnboardingArea",
+      "line": 726,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasOnboardingSteps",
+      "line": 727,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasConnectorArea",
+      "line": 731,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasConnectorMsg",
+      "line": 733,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasDomainInput",
+      "line": 736,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasTokenInput",
+      "line": 740,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasConnectBtn",
+      "line": 743,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasMockConnectBtn",
+      "line": 746,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasMockConnectHint",
+      "line": 749,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasSyncTriggerArea",
+      "line": 753,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasConnectedDomain",
+      "line": 759,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasLastSynced",
+      "line": 760,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "brightspaceSyncArea",
+      "line": 771,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "brightspaceConnectArea",
+      "line": 776,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "brightspaceFeedUrlInput",
+      "line": 783,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "brightspaceConnectButton",
+      "line": 784,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "brightspaceConnectedArea",
+      "line": 786,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "brightspaceDisconnectButton",
+      "line": 789,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "brightspaceLastSynced",
+      "line": 791,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "brightspaceSyncButton",
+      "line": 792,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "brightspaceSyncMessage",
+      "line": 794,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "calendarProvidersArea",
+      "line": 797,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "googleCalendarTitle",
+      "line": 805,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "googleCalendarStatus",
+      "line": 805,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "calendarGoogleConnectButton",
+      "line": 806,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "googleCalendarConnectedArea",
+      "line": 808,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "googleCalendarSyncButton",
+      "line": 809,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "googleCalendarDisconnectButton",
+      "line": 810,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "outlookCalendarTitle",
+      "line": 815,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "outlookCalendarStatus",
+      "line": 815,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "calendarOutlookConnectButton",
+      "line": 816,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "outlookCalendarConnectedArea",
+      "line": 818,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "outlookCalendarSyncButton",
+      "line": 819,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "outlookCalendarDisconnectButton",
+      "line": 820,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "calendarProviderSyncMessage",
+      "line": 824,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasAutoSyncArea",
+      "line": 827,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasAutoSyncEnabled",
+      "line": 833,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasGradeAlertsEnabled",
+      "line": 836,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasAutoSyncSaveButton",
+      "line": 838,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasAutoSyncStatus",
+      "line": 839,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasSyncModal",
+      "line": 843,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasSyncModalTitle",
+      "line": 847,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasSyncModalMsg",
+      "line": 852,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasCourseList",
+      "line": 853,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasSyncCount",
+      "line": 860,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "canvasSyncConfirmBtn",
+      "line": 863,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "settingsMovedTitle",
+      "line": 1024,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "settingsMovedDismiss",
+      "line": 1026,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "support-tab-contact",
+      "line": 1087,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "support-tab-faq",
+      "line": 1088,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "support-tab-github",
+      "line": 1089,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "support-tab-inbox",
+      "line": 1090,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "support-content-contact",
+      "line": 1101,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "supportModalTitle",
+      "line": 1103,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "supportForm",
+      "line": 1106,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "supportCategory",
+      "line": 1109,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "supportEmail",
+      "line": 1119,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "supportSubject",
+      "line": 1123,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "supportMessageText",
+      "line": 1127,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "supportSubmitBtn",
+      "line": 1130,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "supportFeedbackMsg",
+      "line": 1135,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "support-content-faq",
+      "line": 1139,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "support-content-github",
+      "line": 1172,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "support-content-inbox",
+      "line": 1202,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "supportInboxFeedback",
+      "line": 1204,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "id",
+      "value": "supportInboxList",
+      "line": 1205,
+      "file": "js/modules/ui.js"
+    },
+    {
+      "kind": "file",
+      "value": "js/modules/offlineDb.js",
+      "file": "js/modules/offlineDb.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "js/modules/navigation.js",
+      "file": "js/modules/navigation.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "js/modules/academics.js",
+      "file": "js/modules/academics.js",
+      "line": 1
+    },
+    {
+      "kind": "id",
+      "value": "tasksCompletedCount",
+      "line": 281,
+      "file": "js/modules/academics.js"
+    },
+    {
+      "kind": "file",
+      "value": "js/modules/preferences.js",
+      "file": "js/modules/preferences.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "js/modules/reminders.js",
+      "file": "js/modules/reminders.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "supabase/functions/send-due-reminders/index.ts",
+      "file": "supabase/functions/send-due-reminders/index.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "legal/privacy.html",
+      "file": "legal/privacy.html",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "../assets/icons/icon-32x32.png",
+      "line": 11,
+      "file": "legal/privacy.html"
+    },
+    {
+      "kind": "link",
+      "value": "../assets/icons/icon-16x16.png",
+      "line": 12,
+      "file": "legal/privacy.html"
+    },
+    {
+      "kind": "link",
+      "value": "../assets/css/greek-theme.css",
+      "line": 13,
+      "file": "legal/privacy.html"
+    },
+    {
+      "kind": "link",
+      "value": "../assets/css/renaissance-theme.css",
+      "line": 14,
+      "file": "legal/privacy.html"
+    },
+    {
+      "kind": "link",
+      "value": "../assets/css/degree-theme.css",
+      "line": 15,
+      "file": "legal/privacy.html"
+    },
+    {
+      "kind": "link",
+      "value": "../assets/css/tailwind.css",
+      "line": 16,
+      "file": "legal/privacy.html"
+    },
+    {
+      "kind": "link",
+      "value": "../index.html",
+      "line": 24,
+      "file": "legal/privacy.html"
+    },
+    {
+      "kind": "link",
+      "value": "terms.html",
+      "line": 37,
+      "file": "legal/privacy.html"
+    },
+    {
+      "kind": "link",
+      "value": "../index.html",
+      "line": 38,
+      "file": "legal/privacy.html"
+    },
+    {
+      "kind": "link",
+      "value": "mailto:support@duevinci.tech",
+      "line": 268,
+      "file": "legal/privacy.html"
+    },
+    {
+      "kind": "link",
+      "value": "privacy.html",
+      "line": 280,
+      "file": "legal/privacy.html"
+    },
+    {
+      "kind": "link",
+      "value": "terms.html",
+      "line": 281,
+      "file": "legal/privacy.html"
+    },
+    {
+      "kind": "link",
+      "value": "../index.html",
+      "line": 282,
+      "file": "legal/privacy.html"
+    }
+  ]
+}

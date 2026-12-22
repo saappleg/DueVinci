@@ -359,19 +359,19 @@ export function injectAppearanceSettingsExtras() {
     container.innerHTML = `
         <section class="space-y-2">
             <div><label for="degreeThemeSelect" class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1">Degree theme</label><p class="text-[11px] text-zinc-500 dark:text-zinc-400">Choose accent colors for your field of study. This preference syncs with your account.</p></div>
-            <select id="degreeThemeSelect" onchange="setDegreeTheme(this.value)" class="w-full text-xs px-2.5 py-2 rounded border border-zinc-300 dark:border-brand-600 dark:bg-brand-900 dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-brand-900 cursor-pointer">${degreeThemeOptions}</select>
+        <select id="degreeThemeSelect" onchange="setDegreeTheme(this.value)" class="min-h-[44px] w-full text-xs px-2.5 py-2 rounded border border-zinc-300 dark:border-brand-600 dark:bg-brand-900 dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-brand-900 cursor-pointer">${degreeThemeOptions}</select>
         </section>
         <section>
             <label for="weekStartDaySelect" class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1">Week starts on</label>
             <p class="mb-2 text-[11px] text-zinc-500 dark:text-zinc-400">Choose Sunday or Monday for the calendar, study plan, and weekly workload summaries. Monday is selected by default. This preference syncs with your account.</p>
-            <select id="weekStartDaySelect" onchange="updateWeekStartDay(this.value)" class="w-full text-xs px-2.5 py-2 rounded border border-zinc-300 dark:border-brand-600 dark:bg-brand-900 dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-brand-900 cursor-pointer">
+            <select id="weekStartDaySelect" onchange="updateWeekStartDay(this.value)" class="min-h-[44px] w-full text-xs px-2.5 py-2 rounded border border-zinc-300 dark:border-brand-600 dark:bg-brand-900 dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-brand-900 cursor-pointer">
                 <option value="sunday" ${currentWeekStartDay === 'sunday' ? 'selected' : ''}>Sunday</option>
                 <option value="monday" ${currentWeekStartDay === 'monday' ? 'selected' : ''}>Monday</option>
             </select>
         </section>
         <div>
             <label for="dateFormatSelect" class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1">Date Format Display</label>
-            <select id="dateFormatSelect" onchange="updateDateFormat(this.value)" class="w-full text-xs px-2.5 py-2 rounded border border-zinc-300 dark:border-brand-600 dark:bg-brand-900 dark:text-white focus:outline-none focus:border-indigo-500 cursor-pointer">
+            <select id="dateFormatSelect" onchange="updateDateFormat(this.value)" class="min-h-[44px] w-full text-xs px-2.5 py-2 rounded border border-zinc-300 dark:border-brand-600 dark:bg-brand-900 dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer">
                 <option value="YYYY-MM-DD" ${currentFormat === 'YYYY-MM-DD' ? 'selected' : ''}>YYYY-MM-DD</option>
                 <option value="MM-DD-YYYY" ${currentFormat === 'MM-DD-YYYY' ? 'selected' : ''}>MM-DD-YYYY</option>
                 <option value="DD-MM-YYYY" ${currentFormat === 'DD-MM-YYYY' ? 'selected' : ''}>DD-MM-YYYY</option>
@@ -379,7 +379,7 @@ export function injectAppearanceSettingsExtras() {
         </div>
         <div>
             <label for="gpaScaleSelect" class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1">GPA Scale Target</label>
-            <select id="gpaScaleSelect" onchange="updateGpaScale(this.value)" class="w-full text-xs px-2.5 py-2 rounded border border-zinc-300 dark:border-brand-600 dark:bg-brand-900 dark:text-white focus:outline-none focus:border-indigo-500 cursor-pointer">
+            <select id="gpaScaleSelect" onchange="updateGpaScale(this.value)" class="min-h-[44px] w-full text-xs px-2.5 py-2 rounded border border-zinc-300 dark:border-brand-600 dark:bg-brand-900 dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer">
                 <option value="4.0" ${currentGpaScale === '4.0' ? 'selected' : ''}>4.0 Scale</option>
                 <option value="5.0" ${currentGpaScale === '5.0' ? 'selected' : ''}>5.0 Scale</option>
             </select>
@@ -433,14 +433,14 @@ function injectReminderSettings() {
     container.className = 'max-w-sm space-y-3 pt-4 border-t border-zinc-200 dark:border-brand-700';
     container.innerHTML = `
         <div class="space-y-3">
-            <label class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1">Timer Alarm Chime</label>
+            <label for="alarmSoundSelect" class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1">Timer Alarm Chime</label>
             <div class="flex gap-2 items-center">
-                <select id="alarmSoundSelect" onchange="updateAlarmSound(this.value)" class="flex-1 text-xs px-2.5 py-2 rounded border border-zinc-300 dark:border-brand-600 dark:bg-brand-900 dark:text-white focus:outline-none focus:border-indigo-500 cursor-pointer">
-                    <option value="gentleChime" ${currentAlarmSound === 'gentleChime' ? 'selected' : ''}>🔔 Gentle Rising Chime</option>
-                    <option value="zenBowl" ${currentAlarmSound === 'zenBowl' ? 'selected' : ''}>🧘 Zen Singing Bowl</option>
-                    <option value="digitalBeep" ${currentAlarmSound === 'digitalBeep' ? 'selected' : ''}>⏱️ Digital Beep</option>
+                <select id="alarmSoundSelect" onchange="updateAlarmSound(this.value)" class="min-h-[44px] flex-1 text-xs px-2.5 py-2 rounded border border-zinc-300 dark:border-brand-600 dark:bg-brand-900 dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer">
+                    <option value="gentleChime" ${currentAlarmSound === 'gentleChime' ? 'selected' : ''}>Gentle Rising Chime</option>
+                    <option value="zenBowl" ${currentAlarmSound === 'zenBowl' ? 'selected' : ''}>Zen Singing Bowl</option>
+                    <option value="digitalBeep" ${currentAlarmSound === 'digitalBeep' ? 'selected' : ''}>Digital Beep</option>
                 </select>
-                <button type="button" onclick="playTimerAlarm(document.getElementById('alarmSoundSelect').value)" class="px-2.5 py-2 bg-zinc-200 dark:bg-brand-700 hover:bg-zinc-300 dark:hover:bg-brand-600 rounded text-xs font-bold transition">▶ Test</button>
+                <button type="button" onclick="playTimerAlarm(document.getElementById('alarmSoundSelect').value)" class="min-h-[44px] px-2.5 py-2 bg-zinc-200 dark:bg-brand-700 hover:bg-zinc-300 dark:hover:bg-brand-600 rounded text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">Test</button>
             </div>
             <label class="flex items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-brand-700 dark:bg-brand-900">
                 <span class="text-xs font-medium text-zinc-700 dark:text-zinc-300">Mute timer alarm sound</span>
@@ -448,26 +448,27 @@ function injectReminderSettings() {
             </label>
         </div>
         <div>
-            <label class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1">Ambient Focus Generator</label>
-            <select id="ambientNoiseSelect" onchange="updateAmbientNoise(this.value)" class="w-full text-xs px-2.5 py-2 rounded border border-zinc-300 dark:border-brand-600 dark:bg-brand-900 dark:text-white focus:outline-none focus:border-indigo-500 cursor-pointer">
-                <option value="off" ${currentAmbientNoise === 'off' ? 'selected' : ''}>🔇 Off</option>
-                <option value="brown" ${currentAmbientNoise === 'brown' ? 'selected' : ''}>🌧️ Soothing Rain / Brown Noise</option>
-                <option value="white" ${currentAmbientNoise === 'white' ? 'selected' : ''}>💨 Pure Focus White Noise</option>
+            <label for="ambientNoiseSelect" class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1">Ambient Focus Generator</label>
+            <select id="ambientNoiseSelect" onchange="updateAmbientNoise(this.value)" class="min-h-[44px] w-full text-xs px-2.5 py-2 rounded border border-zinc-300 dark:border-brand-600 dark:bg-brand-900 dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer">
+                <option value="off" ${currentAmbientNoise === 'off' ? 'selected' : ''}>Off</option>
+                <option value="brown" ${currentAmbientNoise === 'brown' ? 'selected' : ''}>Soothing Rain / Brown Noise</option>
+                <option value="white" ${currentAmbientNoise === 'white' ? 'selected' : ''}>Pure Focus White Noise</option>
             </select>
         </div>
-        <div><h3 class="text-sm font-bold text-zinc-800 dark:text-white">🔔 Due-date reminders</h3><p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Assignments and dated calendar events are checked while DueVinci is open.</p></div>
+        <div><h3 class="text-sm font-bold text-zinc-800 dark:text-white">Due-date reminders</h3><p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Choose when reminders arrive. Background alerts can reach this device after you enable browser alerts.</p></div>
         <label class="flex items-center justify-between gap-4 rounded-xl bg-zinc-50 dark:bg-brand-900 p-3 border border-zinc-200 dark:border-brand-700"><span class="text-xs font-semibold text-zinc-700 dark:text-zinc-200">Enable reminders</span><input id="remindersEnabled" type="checkbox" class="h-4 w-4 accent-indigo-600"></label>
-        <div><label class="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">Remind me</label><select id="reminderSchedule" class="w-full rounded-lg border border-zinc-300 bg-white p-2 text-xs dark:border-brand-600 dark:bg-brand-900 dark:text-white"><option value="0">On the due date</option><option value="0,1">On the due date and 1 day before</option><option value="0,1,3">On the due date, 1 day, and 3 days before</option><option value="0,1,3,7">On the due date, 1 day, 3 days, and 1 week before</option></select></div>
-        <div class="flex gap-2"><button type="button" onclick="saveReminderSettingsFromUI()" class="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700">Save reminders</button><button type="button" onclick="requestReminderPermission()" class="rounded-lg bg-zinc-200 px-3 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-300 dark:bg-brand-700 dark:text-white">Enable browser alerts</button></div>
-        <p id="reminderSettingsMsg" class="hidden text-xs text-zinc-500 dark:text-zinc-400"></p>
+        <div><label for="reminderSchedule" class="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">Remind me</label><select id="reminderSchedule" class="min-h-[44px] w-full rounded-lg border border-zinc-300 bg-white p-2 text-xs dark:border-brand-600 dark:bg-brand-900 dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"><option value="0">On the due date</option><option value="0,1">On the due date and 1 day before</option><option value="0,1,3">On the due date, 1 day, and 3 days before</option><option value="0,1,3,7">On the due date, 1 day, 3 days, and 1 week before</option></select></div>
+        <div><label for="reminderTime" class="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">Send at</label><input id="reminderTime" type="time" value="09:00" class="min-h-[44px] w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 dark:border-brand-600 dark:bg-brand-900 dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"><p id="reminderTimezoneLabel" class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Time zone will be saved with your account.</p><button type="button" onclick="useDeviceTimezoneForReminders()" class="mt-2 min-h-[44px] rounded-lg border border-zinc-300 px-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-brand-600 dark:text-zinc-200 dark:hover:bg-brand-800">Use this device’s time zone</button></div>
+        <div class="flex flex-wrap gap-2"><button type="button" onclick="saveReminderSettingsFromUI()" class="min-h-[44px] rounded-lg bg-indigo-700 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">Save reminders</button><button type="button" onclick="requestReminderPermission()" class="min-h-[44px] rounded-lg bg-zinc-200 px-3 py-2 text-xs font-bold text-zinc-800 hover:bg-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:bg-brand-700 dark:text-white">Enable browser alerts</button></div>
+        <p id="reminderSettingsMsg" role="status" aria-live="polite" class="hidden text-xs text-zinc-500 dark:text-zinc-400"></p>
         <div class="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 dark:border-indigo-900/60 dark:bg-indigo-950/20">
-            <div><h3 class="text-sm font-bold text-zinc-900 dark:text-white">🧠 Personalized study plan · Pro</h3><p class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">With your permission, completed focus sessions and finished study-plan tasks help estimate future study time. History stays in your DueVinci account and can be cleared here.</p></div>
+            <div><h3 class="text-sm font-bold text-zinc-900 dark:text-white">Personalized study plan · Pro</h3><p class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">With your permission, completed focus sessions and finished study-plan tasks help estimate future study time. History stays in your DueVinci account and can be cleared here.</p></div>
             <label class="flex items-center justify-between gap-3 rounded-lg bg-white/80 p-3 text-xs font-semibold text-zinc-700 dark:bg-brand-900 dark:text-zinc-200"><span>Use my study history to adjust estimates</span><input id="studyCalibrationEnabled" type="checkbox" class="h-4 w-4 accent-indigo-600"></label>
             <div class="flex flex-wrap gap-2"><button type="button" onclick="saveStudyCalibrationSettingsFromUI()" class="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700">Save setting</button><button type="button" onclick="clearStudyCalibrationHistory()" class="rounded-lg bg-white px-3 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-100 dark:bg-brand-700 dark:text-white dark:hover:bg-brand-600">Clear history</button></div>
             <p id="studyCalibrationSettingsMsg" role="status" aria-live="polite" class="hidden text-xs text-zinc-500 dark:text-zinc-400"></p>
         </div>
         <div class="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 dark:border-emerald-900/60 dark:bg-emerald-950/20">
-            <div><h3 class="text-sm font-bold text-zinc-900 dark:text-white">📣 Canvas assignment change alerts · Pro</h3><p class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">Get a browser push alert after Canvas sync adds a dated assignment or changes its due date. Your existing classes and assignments stay in the free plan.</p></div>
+            <div><h3 class="text-sm font-bold text-zinc-900 dark:text-white">Canvas assignment change alerts · Pro</h3><p class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">Get a browser push alert after Canvas sync adds a dated assignment or changes its due date. Your existing classes and assignments stay in the free plan.</p></div>
             <label class="flex items-center justify-between gap-3 rounded-lg bg-white/80 p-3 text-xs font-semibold text-zinc-700 dark:bg-brand-900 dark:text-zinc-200"><span>Alert me about Canvas assignment changes</span><input id="lmsChangeAlertsEnabled" type="checkbox" class="h-4 w-4 accent-emerald-600"></label>
             <button type="button" onclick="saveLmsChangeAlertSettingsFromUI()" class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500">Save alert setting</button>
             <p id="lmsChangeAlertsMsg" role="status" aria-live="polite" class="hidden text-xs text-zinc-500 dark:text-zinc-400"></p>
@@ -484,7 +485,7 @@ export function ensureSettingsModalExists() {
         div.className = 'fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-zinc-900/60 backdrop-blur-sm hidden';
         div.innerHTML = `
             <div role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle" class="bg-white dark:bg-brand-800 border border-zinc-200 dark:border-brand-600 w-full max-w-2xl rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col sm:flex-row overflow-hidden min-h-0 max-h-[90vh]">
-                <div class="w-full sm:w-48 bg-zinc-50 dark:bg-brand-900 border-b sm:border-b-0 sm:border-r border-zinc-200 dark:border-brand-700 p-3 sm:p-4 shrink-0 flex flex-col justify-between">
+                <div class="w-full min-h-0 overflow-y-auto sm:w-48 bg-zinc-50 dark:bg-brand-900 border-b sm:border-b-0 sm:border-r border-zinc-200 dark:border-brand-700 p-3 sm:p-4 shrink-0 flex flex-col justify-between">
                     <div>
                         <h3 class="hidden sm:block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-4 px-2">Settings</h3>
                         <nav class="flex gap-1 overflow-x-auto sm:block sm:space-y-1" aria-label="Settings sections">
@@ -493,14 +494,14 @@ export function ensureSettingsModalExists() {
                             <button type="button" onclick="switchSettingsTab('study')" class="shrink-0 sm:w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-brand-700 transition" id="tab-study">Study & Reminders</button>
                             <button type="button" onclick="switchSettingsTab('backup')" class="shrink-0 sm:w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-brand-700 transition" id="tab-backup">Cloud & Backup</button>
                             <button type="button" onclick="switchSettingsTab('privacy')" class="shrink-0 sm:w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-brand-700 transition" id="tab-privacy">Privacy & AI</button>
-                            <button type="button" onclick="switchSettingsTab('canvas')" class="shrink-0 sm:w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-brand-700 transition" id="tab-canvas">💳 Subscription</button>
+                            <button type="button" onclick="switchSettingsTab('canvas')" class="shrink-0 sm:w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-brand-700 transition" id="tab-canvas">Subscription</button>
                         </nav>
                     </div>
                     <div class="pt-4 border-t border-zinc-200/60 dark:border-brand-700/60 text-[11px] space-y-1 px-1">
-                        <button type="button" onclick="openWhatsNewModal()" class="block text-indigo-600 dark:text-indigo-400 font-bold hover:underline">What's New ✨</button>
-                        <a href="https://github.com/saappleg/duevinci-coursework-importer" target="_blank" rel="noopener noreferrer" class="block text-violet-600 dark:text-violet-400 font-bold hover:underline">Coursework Importer Beta ↗</a>
-                        <a href="${getBasePath()}legal/privacy.html" class="block text-zinc-500 hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400 font-medium">Privacy Policy ↗</a>
-                        <a href="${getBasePath()}legal/terms.html" class="block text-zinc-500 hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400 font-medium">Terms of Use ↗</a>
+                        <button type="button" onclick="openWhatsNewModal()" class="block text-indigo-600 dark:text-indigo-400 font-bold hover:underline">What's New</button>
+                        <a href="https://github.com/saappleg/duevinci-coursework-importer" target="_blank" rel="noopener noreferrer" class="block text-violet-600 dark:text-violet-400 font-bold hover:underline">Coursework Importer Beta</a>
+                        <a href="${getBasePath()}legal/privacy.html" class="block text-zinc-500 hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400 font-medium">Privacy Policy</a>
+                        <a href="${getBasePath()}legal/terms.html" class="block text-zinc-500 hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400 font-medium">Terms of Use</a>
                     </div>
                 </div>
                 <div class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
@@ -519,10 +520,10 @@ export function ensureSettingsModalExists() {
                                 <p class="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">Shown in your profile menu. Your email remains private.</p>
                             </div>
                             <div>
-                                <label for="profileAvatarInput" class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-2">Profile photo</label>
+                                <p id="profileAvatarHelp" class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-2">Profile photo</p>
                                 <div class="flex items-center gap-3">
-                                    <label class="cursor-pointer rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition">Upload photo
-                                        <input id="profileAvatarInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
+                                    <label for="profileAvatarInput" class="cursor-pointer rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-2 dark:focus-within:ring-offset-brand-800">Upload photo
+                                        <input id="profileAvatarInput" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="profileAvatarHelp" class="sr-only">
                                     </label>
                                     <button type="button" onclick="removeProfileAvatar()" class="text-xs font-semibold text-zinc-500 hover:text-red-600 dark:text-zinc-400">Remove</button>
                                     <span class="text-[11px] text-zinc-400">JPG, PNG, or WebP · up to 2 MB</span>
@@ -553,9 +554,9 @@ export function ensureSettingsModalExists() {
                         <div class="pt-4 border-t border-zinc-200 dark:border-brand-700 flex items-center justify-between p-4 bg-zinc-50 dark:bg-brand-900 rounded-xl">
                             <div>
                                 <div class="font-bold text-sm text-zinc-900 dark:text-white flex items-center gap-1.5">
-                                    <span>🔑</span> Passkeys & Biometric Login
+                                    Passkeys & Biometric Login
                                 </div>
-                                <div class="text-xs text-zinc-500 dark:text-zinc-400">Log in seamlessly using Touch ID, Face ID, or Windows Hello</div>
+                                <div class="text-xs text-zinc-500 dark:text-zinc-400">Sign in with Touch ID, Face ID, or Windows Hello</div>
                             </div>
                             <button type="button" onclick="registerPasskey()" class="px-3 py-1.5 bg-zinc-900 dark:bg-zinc-100 hover:opacity-90 text-white dark:text-zinc-900 rounded-lg text-xs font-bold transition shadow-sm flex items-center gap-1">
                                 + Register Passkey
@@ -567,7 +568,7 @@ export function ensureSettingsModalExists() {
                                 <div class="font-bold text-sm text-zinc-900 dark:text-white">Interactive Walkthrough</div>
                                 <div class="text-xs text-zinc-500 dark:text-zinc-400">Relaunch the step-by-step tour anytime</div>
                             </div>
-                            <button type="button" onclick="replayTourFromSettings()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition shadow-sm">Replay Tour 🎓</button>
+                            <button type="button" onclick="replayTourFromSettings()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition shadow-sm">Replay Tour</button>
                         </div>
 
                         <div class="pt-6 border-t border-red-200 dark:border-red-900/50 space-y-3">
@@ -594,9 +595,9 @@ export function ensureSettingsModalExists() {
                         <div class="max-w-sm">
                             <label class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-2">Theme Preference</label>
                             <select id="themeSelect" onchange="changeTheme(this.value)" class="w-full border border-zinc-300 dark:border-brand-600 dark:bg-brand-900 dark:text-white rounded-lg p-3 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-brand-900 cursor-pointer shadow-sm">
-                                <option value="system">💻 Follow System</option>
-                                <option value="light">☀️ Light Mode</option>
-                                <option value="dark">🌙 Dark Mode</option>
+                                <option value="system">Follow System</option>
+                                <option value="light">Light Mode</option>
+                                <option value="dark">Dark Mode</option>
                             </select>
                         </div>
                     </div>
@@ -613,12 +614,12 @@ export function ensureSettingsModalExists() {
                         <div class="p-4 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200 dark:border-brand-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                             <div>
                                 <div class="font-bold text-sm text-zinc-900 dark:text-white flex items-center gap-1.5">
-                                    <span class="text-emerald-500">🟢</span> Supabase Cloud Database Sync
+                                    Supabase Cloud Database Sync
                                 </div>
                                 <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Real-time PostgreSQL synchronization for your courses, assignments, and study sessions.</div>
                             </div>
                             <button type="button" onclick="syncDataWithSupabase()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-xs shrink-0 flex items-center gap-1.5">
-                                <span>🔄</span> Sync to Cloud Now
+                                Sync to Cloud Now
                             </button>
                         </div>
 
@@ -626,7 +627,7 @@ export function ensureSettingsModalExists() {
                             <div class="p-4 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200 dark:border-brand-700 space-y-3">
                                 <div>
                                     <h4 class="font-bold text-sm text-zinc-900 dark:text-white flex items-center gap-1.5">
-                                        <span>📥</span> Export JSON Backup
+                                        Export JSON Backup
                                     </h4>
                                     <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Download a portable JSON archive of all your courses, assignments, custom events, timers, and preferences.</p>
                                 </div>
@@ -638,13 +639,13 @@ export function ensureSettingsModalExists() {
                             <div class="p-4 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200 dark:border-brand-700 space-y-3">
                                 <div>
                                     <h4 class="font-bold text-sm text-zinc-900 dark:text-white flex items-center gap-1.5">
-                                        <span>📤</span> Restore from Backup
+                                        Restore from Backup
                                     </h4>
                                     <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Select a previously exported DueVinci JSON file to restore and sync courses and assignments back into Supabase.</p>
                                 </div>
-                                <label class="w-full py-2 px-3 bg-zinc-200 hover:bg-zinc-300 dark:bg-brand-700 dark:hover:bg-brand-600 text-zinc-800 dark:text-zinc-200 rounded-lg text-xs font-bold transition cursor-pointer text-center block">
+                                <label for="backupRestoreInput" class="w-full py-2 px-3 bg-zinc-200 hover:bg-zinc-300 dark:bg-brand-700 dark:hover:bg-brand-600 text-zinc-800 dark:text-zinc-200 rounded-lg text-xs font-bold transition cursor-pointer text-center block focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-2 dark:focus-within:ring-offset-brand-900">
                                     Choose JSON File to Restore
-                                    <input type="file" accept=".json,application/json" onchange="importUserDataJSON(this)" class="hidden">
+                                    <input id="backupRestoreInput" type="file" accept=".json,application/json" onchange="importUserDataJSON(this)" class="sr-only">
                                 </label>
                             </div>
                         </div>
@@ -659,7 +660,7 @@ export function ensureSettingsModalExists() {
                         <div class="space-y-4 text-xs">
                             <div class="p-4 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200 dark:border-brand-700 space-y-2">
                                 <div class="flex items-center gap-2 font-bold text-sm text-indigo-600 dark:text-indigo-400">
-                                    <span>🤖</span> Google Gemini AI Processing
+                                    Google Gemini AI Processing
                                 </div>
                                 <p class="text-zinc-600 dark:text-zinc-300 leading-relaxed">
                                     <strong>What is sent:</strong> Only uploaded syllabus text or schedule screenshots strictly for automated assignment parsing.<br>
@@ -669,7 +670,7 @@ export function ensureSettingsModalExists() {
                             </div>
                             <div class="p-4 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200 dark:border-brand-700 space-y-2">
                                 <div class="flex items-center gap-2 font-bold text-sm text-indigo-600 dark:text-indigo-400">
-                                    <span>🛡️</span> Data Retention & Supabase Backups
+                                    Data Retention & Supabase Backups
                                 </div>
                                 <p class="text-zinc-600 dark:text-zinc-300 leading-relaxed">
                                     <strong>Active Storage:</strong> Encrypted PostgreSQL with Row Level Security (RLS) guarantees total account isolation.<br>
@@ -683,8 +684,8 @@ export function ensureSettingsModalExists() {
                                     <div class="text-[11px] text-zinc-500 dark:text-zinc-400">Review our complete data retention and terms documentation.</div>
                                 </div>
                                 <div class="flex gap-2 shrink-0">
-                                    <a href="${getBasePath()}legal/privacy.html" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-xs transition">Privacy Policy ↗</a>
-                                    <a href="${getBasePath()}legal/terms.html" class="px-3 py-1.5 bg-zinc-200 hover:bg-zinc-300 dark:bg-brand-700 dark:hover:bg-brand-600 text-zinc-800 dark:text-zinc-200 rounded-lg font-bold text-xs transition">Terms of Use ↗</a>
+                                    <a href="${getBasePath()}legal/privacy.html" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-xs transition">Privacy Policy</a>
+                                    <a href="${getBasePath()}legal/terms.html" class="px-3 py-1.5 bg-zinc-200 hover:bg-zinc-300 dark:bg-brand-700 dark:hover:bg-brand-600 text-zinc-800 dark:text-zinc-200 rounded-lg font-bold text-xs transition">Terms of Use</a>
                                 </div>
                             </div>
                         </div>
@@ -705,11 +706,11 @@ export function ensureSettingsModalExists() {
                         <!-- Subscription Status Banner -->
                         <div id="canvasSubscriptionArea" class="p-4 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200 dark:border-brand-700 space-y-3">
                             <div class="flex items-center justify-between">
-                                <div class="font-bold text-sm text-zinc-900 dark:text-white flex items-center gap-1.5">🎟️ Subscription Status</div>
+                                <div class="font-bold text-sm text-zinc-900 dark:text-white">Subscription Status</div>
                                 <span id="canvasSubBadge" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-zinc-200 dark:bg-brand-700 text-zinc-500 dark:text-zinc-400">Loading…</span>
                             </div>
                             <p id="canvasSubMsg" class="text-xs text-zinc-500 dark:text-zinc-400">Checking your plan…</p>
-                            <button id="canvasStartTrialBtn" type="button" onclick="handleCanvasStartTrial()" class="hidden w-full py-2 px-4 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-indigo-500/20 transition flex items-center justify-center gap-2">
+                            <button id="canvasStartTrialBtn" type="button" onclick="handleCanvasStartTrial()" class="hidden w-full py-2 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-2">
                                 Start 30-Day Free Trial — No Card Required
                             </button>
                         <div id="canvasCheckoutOptions" class="hidden space-y-2">
@@ -729,7 +730,7 @@ export function ensureSettingsModalExists() {
 
                         <!-- Canvas Connector Form -->
                         <form id="canvasConnectorArea" onsubmit="event.preventDefault(); handleCanvasConnect()" class="hidden p-4 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200 dark:border-brand-700 space-y-4">
-                            <div class="font-bold text-sm text-zinc-900 dark:text-white">🔗 Connect Your Canvas Instance</div>
+                            <div class="font-bold text-sm text-zinc-900 dark:text-white">Connect Your Canvas Instance</div>
                             <div id="canvasConnectorMsg" class="hidden text-xs rounded-lg px-3 py-2 border"></div>
                             <div>
                                 <label for="canvasDomainInput" class="block text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-1.5">Canvas Instance URL</label>
@@ -770,7 +771,7 @@ export function ensureSettingsModalExists() {
                         <!-- SNHU Brightspace Calendar Sync -->
                         <div id="brightspaceSyncArea" class="hidden p-4 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200 dark:border-brand-700 space-y-3">
                             <div>
-                                <div class="font-bold text-sm text-zinc-900 dark:text-white">🏫 SNHU Brightspace Calendar</div>
+                                <div class="font-bold text-sm text-zinc-900 dark:text-white">SNHU Brightspace Calendar</div>
                                 <p class="mt-1 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">Sync SNHU calendar events and assignment due dates into your DueVinci calendar. This calendar feed does not create course records or Smart Plan tasks.</p>
                             </div>
                             <form id="brightspaceConnectArea" onsubmit="event.preventDefault(); connectBrightspaceCalendar()" class="space-y-2">
@@ -1020,8 +1021,7 @@ export function showSettingsMovedNotice() {
     modal.className = 'fixed inset-0 z-[70] flex items-center justify-center bg-zinc-900/55 p-4 backdrop-blur-sm';
     modal.innerHTML = `
         <section class="w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-7 text-center shadow-2xl dark:border-brand-600 dark:bg-brand-800" role="dialog" aria-modal="true" aria-labelledby="settingsMovedTitle">
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 text-2xl dark:bg-indigo-500/20">⚙️</div>
-            <h2 id="settingsMovedTitle" class="mt-5 text-xl font-extrabold text-zinc-900 dark:text-white">Settings have moved</h2>
+            <h2 id="settingsMovedTitle" class="text-xl font-extrabold text-zinc-900 dark:text-white">Settings have moved</h2>
             <p class="mt-2 text-sm leading-relaxed text-zinc-500 dark:text-zinc-300">Your profile card at the bottom of the sidebar is now your home for Settings, account details, and your profile photo.</p>
             <button type="button" id="settingsMovedDismiss" class="mt-6 w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-indigo-700">Got it</button>
         </section>`;
@@ -1081,7 +1081,7 @@ export function ensureSupportModalExists() {
                 <div class="w-full sm:w-48 bg-zinc-50 dark:bg-brand-900 border-b sm:border-b-0 sm:border-r border-zinc-200 dark:border-brand-700 p-3 sm:p-4 shrink-0 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center gap-2 mb-4 px-2">
-                            <span class="text-indigo-600 dark:text-indigo-400 font-bold text-sm">💬 Help & Support</span>
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold text-sm">Help & Support</span>
                         </div>
                         <nav class="flex gap-1 overflow-x-auto sm:block sm:space-y-1" aria-label="Support sections">
                             <button type="button" onclick="switchSupportTab('contact')" aria-current="page" class="shrink-0 sm:w-full text-left px-3 py-2 rounded-lg text-sm font-bold bg-zinc-200 dark:bg-brand-700 text-indigo-600 dark:text-indigo-400 transition" id="support-tab-contact">Contact Steven</button>
@@ -1092,7 +1092,7 @@ export function ensureSupportModalExists() {
                     </div>
                     <div class="pt-4 border-t border-zinc-200/60 dark:border-brand-700/60 text-[11px] space-y-1 px-1">
                         <span class="text-zinc-400 dark:text-zinc-500 block">DueVinci Support</span>
-                        <a href="${getBasePath()}legal/privacy.html" class="block text-zinc-500 hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400 font-medium">Privacy Policy ↗</a>
+                        <a href="${getBasePath()}legal/privacy.html" class="block text-zinc-500 hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400 font-medium">Privacy Policy</a>
                     </div>
                 </div>
                 <div class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
@@ -1107,11 +1107,11 @@ export function ensureSupportModalExists() {
                             <div>
                                 <label for="supportCategory" class="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1">Topic / Category</label>
                                 <select id="supportCategory" class="w-full border border-zinc-300 dark:border-brand-600 dark:bg-brand-900 dark:text-white rounded-lg p-2.5 text-xs focus:outline-none focus:border-indigo-500 cursor-pointer">
-                                    <option value="General Question">💬 General Question & Support</option>
-                                    <option value="Bug Report">🐞 Bug or Glitch Report</option>
-                                    <option value="Syllabus AI Parsing">📄 Syllabus AI Import Assistance</option>
-                                    <option value="Grades & Calculation">🎓 Grades & GPA Calculation Question</option>
-                                    <option value="Feature Request">💡 Feature Request / Idea</option>
+                                    <option value="General Question">General Question & Support</option>
+                                    <option value="Bug Report">Bug or Glitch Report</option>
+                                    <option value="Syllabus AI Parsing">Syllabus AI Import Assistance</option>
+                                    <option value="Grades & Calculation">Grades & GPA Calculation Question</option>
+                                    <option value="Feature Request">Feature Request / Idea</option>
                                 </select>
                             </div>
                             <div>
@@ -1177,21 +1177,21 @@ export function ensureSupportModalExists() {
                         <div class="space-y-3 text-xs">
                             <a href="https://github.com/saappleg/DueVinci/issues" target="_blank" class="p-4 bg-zinc-50 dark:bg-brand-900 hover:bg-zinc-100 dark:hover:bg-brand-700 rounded-xl border border-zinc-200 dark:border-brand-700 block transition group">
                                 <div class="font-bold text-zinc-900 dark:text-white text-sm flex items-center justify-between">
-                                    <span class="flex items-center gap-2">🐞 Submit a Bug Report on GitHub</span>
+                                    <span>Submit a Bug Report on GitHub</span>
                                     <span class="text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition">→</span>
                                 </div>
                                 <p class="text-zinc-500 dark:text-zinc-400 mt-1">Found something broken or misbehaving? Open an issue on GitHub with steps to reproduce.</p>
                             </a>
                             <a href="https://github.com/saappleg/DueVinci/issues" target="_blank" class="p-4 bg-zinc-50 dark:bg-brand-900 hover:bg-zinc-100 dark:hover:bg-brand-700 rounded-xl border border-zinc-200 dark:border-brand-700 block transition group">
                                 <div class="font-bold text-zinc-900 dark:text-white text-sm flex items-center justify-between">
-                                    <span class="flex items-center gap-2">💡 Propose a Feature Request</span>
+                                    <span>Propose a Feature Request</span>
                                     <span class="text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition">→</span>
                                 </div>
                                 <p class="text-zinc-500 dark:text-zinc-400 mt-1">Have an idea for a new widget, study tool, or integration? Let us know on GitHub.</p>
                             </a>
                             <a href="https://github.com/saappleg/DueVinci" target="_blank" class="p-4 bg-zinc-50 dark:bg-brand-900 hover:bg-zinc-100 dark:hover:bg-brand-700 rounded-xl border border-zinc-200 dark:border-brand-700 block transition group">
                                 <div class="font-bold text-zinc-900 dark:text-white text-sm flex items-center justify-between">
-                                    <span class="flex items-center gap-2">📂 View DueVinci Repository</span>
+                                    <span>View DueVinci Repository</span>
                                     <span class="text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition">→</span>
                                 </div>
                                 <p class="text-zinc-500 dark:text-zinc-400 mt-1">Star the project or inspect the open-source code.</p>

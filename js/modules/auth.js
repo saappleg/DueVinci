@@ -4,7 +4,7 @@ import { getCurrentPageName, getBasePath } from './utils.js';
 import { getAppRouteName, resolveAppRouteHref } from './navigation.js';
 import { initializePreferenceSync, stopPreferenceSync, syncPreferencesNow } from './preferences.js';
 import { clearCachedProfileAvatarUrl, invalidateProfileAvatarRequests, refreshProfileAvatar } from './profileAvatar.js';
-import { startReminderService, stopReminderService } from './reminders.js';
+import { initializeReminderSettings, startReminderService, stopReminderService } from './reminders.js';
 import { clearSubscriptionSnapshot } from './subscription.js';
 
 export let currentUser = null;
@@ -62,6 +62,7 @@ export async function handleAuth(session) {
 
     const nextUserId = session?.user?.id || null;
     if (currentUser?.id && currentUser.id !== nextUserId) {
+        stopReminderService();
         invalidateProfileAvatarRequests();
         clearCachedProfileAvatarUrl(currentUser);
         const image = document.getElementById('profileAvatarImage');
@@ -87,8 +88,10 @@ export async function handleAuth(session) {
         if (document.body) document.body.scrollTop = 0;
         if (typeof window !== 'undefined') window.currentUser = currentUser;
         refreshProfileAvatar(currentUser).catch(() => {});
-        startReminderService();
-        setTimeout(() => window.showSettingsMovedNotice?.(), 0);
+        const reminderUserId = currentUser?.id;
+        initializeReminderSettings(currentUser).then(() => {
+            if (reminderUserId && window.currentUser?.id === reminderUserId) startReminderService();
+        }).catch((error) => console.warn('Reminders will retry when the account is available:', error.message || error));
 
         // Never block cached-page rendering on a cloud preference request.
         // Chrome's DevTools offline mode can still report navigator.onLine,
@@ -104,7 +107,7 @@ export async function handleAuth(session) {
             if (typeof window.renderWeeklyReview === 'function') window.renderWeeklyReview();
             if (typeof window.renderAcademicsDashboardWidget === 'function') window.renderAcademicsDashboardWidget('dashboardGrid');
             if (typeof window.renderStudyPlanDashboardWidget === 'function') window.renderStudyPlanDashboardWidget('studyPlanWidgetContainer');
-            setTimeout(() => window.showFirstRunOnboarding?.(currentUser), 500);
+            setTimeout(() => window.showDashboardStartupNotice?.(currentUser), 500);
         }
         if ((page === 'courses' || page === 'courses.html') && document.getElementById('coursesGrid')) {
             if (typeof window.loadCoursesPage === 'function') window.loadCoursesPage();

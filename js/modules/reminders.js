@@ -5,41 +5,156 @@ import { escapeHtml } from './utils.js';
 
 const ENABLED_KEY = 'duevinci_reminders_enabled';
 const OFFSETS_KEY = 'duevinci_reminder_offsets';
-const NOTIFIED_KEY = 'duevinci_reminders_notified';
+const SCHEDULE_PREFIX = 'duevinci_reminder_schedule:';
+const NOTIFIED_PREFIX = 'duevinci_reminders_notified:';
+const DEFAULT_REMINDER_TIME = '09:00';
+const DEFAULT_REMINDER_OFFSETS = [0, 1, 3];
 export const VAPID_PUBLIC_KEY = 'BILOB6qV0YeHq3UWchV7RvZC9yUOTtc8DKq4miAsE5ZLy3zsT1Sy2cdk5xEPhQZoMst6SKA9_NdyoBShpJ-F28o';
 let reminderTimer = null;
+let activeReminderUserId = null;
+let activeSchedule = null;
+let onlineListener = null;
 
-function localDate(value) {
-    if (!value) return null;
-    const [year, month, day] = String(value).slice(0, 10).split('-').map(Number);
-    if (!year || !month || !day) return null;
-    return new Date(year, month - 1, day);
+function accountKey(prefix, userId) {
+    return `${prefix}${encodeURIComponent(userId)}`;
 }
 
-function dayDifference(dateValue, now = new Date()) {
-    const target = localDate(dateValue);
-    if (!target) return null;
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    return Math.round((target - today) / 86400000);
+function validReminderTime(value) {
+    const match = /^(\d{2}):(\d{2})(?::[0-5]\d(?:\.\d+)?)?$/.exec(String(value || ''));
+    if (!match) return null;
+    const hours = Number(match[1]);
+    const minutes = Number(match[2]);
+    return hours < 24 && minutes < 60 ? `${match[1]}:${match[2]}` : null;
 }
 
-export function getReminderPreferences() {
-    const rawOffsets = typeof localStorage === 'undefined' ? '0,1,3' : (localStorage.getItem(OFFSETS_KEY) || '0,1,3');
-    const offsets = [...new Set(rawOffsets.split(',').map(Number).filter((value) => Number.isInteger(value) && value >= 0 && value <= 30))].sort((a, b) => a - b);
+export function isValidReminderTimezone(value) {
+    if (typeof value !== 'string' || !value || value.length > 64) return false;
+    try {
+        new Intl.DateTimeFormat('en-US', { timeZone: value }).format();
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+export function getDeviceReminderTimezone() {
+    const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return isValidReminderTimezone(deviceTimezone) ? deviceTimezone : 'UTC';
+}
+
+function normalizeOffsets(values) {
+    const candidates = Array.isArray(values) ? values : DEFAULT_REMINDER_OFFSETS;
+    const offsets = [...new Set(candidates.map(Number).filter((value) => Number.isInteger(value) && value >= 0 && value <= 30))].sort((a, b) => a - b);
+    return offsets.length ? offsets : [...DEFAULT_REMINDER_OFFSETS];
+}
+
+function normalizeSchedule(value = {}, fallbackTimezone = getDeviceReminderTimezone()) {
+    const timezone = isValidReminderTimezone(value.timezone) ? value.timezone : fallbackTimezone;
     return {
-        enabled: typeof localStorage === 'undefined' ? true : localStorage.getItem(ENABLED_KEY) !== 'false',
-        offsets: offsets.length ? offsets : [0, 1, 3],
+        enabled: value.enabled === undefined ? true : Boolean(value.enabled),
+        offsets: normalizeOffsets(value.offsets),
+        time: validReminderTime(value.time) || DEFAULT_REMINDER_TIME,
+        timezone: isValidReminderTimezone(timezone) ? timezone : 'UTC',
     };
 }
 
-export function saveReminderPreferences({ enabled, offsets }) {
-    if (typeof localStorage === 'undefined') return;
-    localStorage.setItem(ENABLED_KEY, enabled ? 'true' : 'false');
-    const cleaned = [...new Set((offsets || []).map(Number).filter((value) => Number.isInteger(value) && value >= 0 && value <= 30))].sort((a, b) => a - b);
-    localStorage.setItem(OFFSETS_KEY, (cleaned.length ? cleaned : [0]).join(','));
+function readAccountSchedule(userId) {
+    if (!userId || typeof localStorage === 'undefined') return null;
+    try {
+        const value = JSON.parse(localStorage.getItem(accountKey(SCHEDULE_PREFIX, userId)) || 'null');
+        if (value?.version !== 1 || !value.schedule || typeof value.pending !== 'boolean') return null;
+        return { schedule: normalizeSchedule(value.schedule), pending: value.pending };
+    } catch {
+        return null;
+    }
 }
 
-export function collectReminderItems(assignments = [], customEvents = [], courses = [], now = new Date()) {
+function writeAccountSchedule(userId, schedule, pending) {
+    if (!userId || typeof localStorage === 'undefined') return;
+    try {
+        localStorage.setItem(accountKey(SCHEDULE_PREFIX, userId), JSON.stringify({ version: 1, schedule, pending: Boolean(pending) }));
+    } catch { /* The profile remains the durable copy when browser storage is unavailable. */ }
+}
+
+function dateOrdinal(value) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').slice(0, 10));
+    if (!match) return null;
+    const [, year, month, day] = match;
+    const ordinal = Math.floor(Date.UTC(Number(year), Number(month) - 1, Number(day)) / 86400000);
+    return new Date(ordinal * 86400000).toISOString().slice(0, 10) === `${year}-${month}-${day}` ? ordinal : null;
+}
+
+export function dateKeyInTimezone(now = new Date(), timezone = getDeviceReminderTimezone()) {
+    try {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: timezone,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+        }).formatToParts(now);
+        const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+        return `${values.year}-${values.month}-${values.day}`;
+    } catch {
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+}
+
+export function daysUntilReminder(dateValue, now = new Date(), timezone = getDeviceReminderTimezone()) {
+    const targetOrdinal = dateOrdinal(dateValue);
+    const todayOrdinal = dateOrdinal(dateKeyInTimezone(now, timezone));
+    return targetOrdinal === null || todayOrdinal === null ? null : targetOrdinal - todayOrdinal;
+}
+
+export function isReminderTimeReached(time, timezone, now = new Date()) {
+    const normalizedTime = validReminderTime(time);
+    if (!normalizedTime || !isValidReminderTimezone(timezone)) return false;
+    try {
+        const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: timezone,
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23',
+        }).formatToParts(now);
+        const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+        const currentMinute = Number(values.hour) * 60 + Number(values.minute);
+        const [hour, minute] = normalizedTime.split(':').map(Number);
+        return currentMinute >= hour * 60 + minute;
+    } catch {
+        return false;
+    }
+}
+
+export function getReminderPreferences(userId = activeReminderUserId || (typeof window !== 'undefined' ? window.currentUser?.id : null)) {
+    if (userId && activeReminderUserId === userId && activeSchedule) return { ...activeSchedule, offsets: [...activeSchedule.offsets] };
+    const cached = readAccountSchedule(userId);
+    if (cached) return { ...cached.schedule, offsets: [...cached.schedule.offsets] };
+    const rawOffsets = typeof localStorage === 'undefined' ? DEFAULT_REMINDER_OFFSETS.join(',') : (localStorage.getItem(OFFSETS_KEY) || DEFAULT_REMINDER_OFFSETS.join(','));
+    return normalizeSchedule({
+        enabled: typeof localStorage === 'undefined' ? true : localStorage.getItem(ENABLED_KEY) !== 'false',
+        offsets: rawOffsets.split(',').map(Number),
+    });
+}
+
+export function saveReminderPreferences({ enabled, offsets, time, timezone } = {}, userId = activeReminderUserId || (typeof window !== 'undefined' ? window.currentUser?.id : null)) {
+    const current = getReminderPreferences(userId);
+    const schedule = normalizeSchedule({
+        enabled: enabled === undefined ? current.enabled : enabled,
+        offsets: offsets === undefined ? current.offsets : offsets,
+        time: time === undefined ? current.time : time,
+        timezone: timezone === undefined ? current.timezone : timezone,
+    });
+    if (userId) {
+        activeReminderUserId = userId;
+        activeSchedule = schedule;
+        writeAccountSchedule(userId, schedule, true);
+    } else if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(ENABLED_KEY, String(schedule.enabled));
+        localStorage.setItem(OFFSETS_KEY, schedule.offsets.join(','));
+    }
+    return { ...schedule, offsets: [...schedule.offsets] };
+}
+
+export function collectReminderItems(assignments = [], customEvents = [], courses = [], now = new Date(), timezone = getDeviceReminderTimezone()) {
     const courseNames = new Map(courses.map((course) => [course.id, course.name || course.code || 'Class']));
     const assignmentItems = assignments
         .filter((assignment) => !assignment.is_completed && assignment.due_date)
@@ -49,7 +164,7 @@ export function collectReminderItems(assignments = [], customEvents = [], course
             title: assignment.title || 'Untitled coursework',
             detail: courseNames.get(assignment.course_id) || 'Coursework',
             date: String(assignment.due_date).slice(0, 10),
-            daysUntil: dayDifference(assignment.due_date, now),
+            daysUntil: daysUntilReminder(assignment.due_date, now, timezone),
         }));
     const eventItems = customEvents
         .filter((event) => event.event_date)
@@ -59,7 +174,7 @@ export function collectReminderItems(assignments = [], customEvents = [], course
             title: event.title || 'Untitled event',
             detail: 'Calendar',
             date: String(event.event_date).slice(0, 10),
-            daysUntil: dayDifference(event.event_date, now),
+            daysUntil: daysUntilReminder(event.event_date, now, timezone),
         }));
     return [...assignmentItems, ...eventItems]
         .filter((item) => item.daysUntil !== null && item.daysUntil >= 0)
@@ -70,14 +185,6 @@ function relativeDate(daysUntil) {
     if (daysUntil === 0) return 'Due today';
     if (daysUntil === 1) return 'Due tomorrow';
     return `Due in ${daysUntil} days`;
-}
-
-function getNotified() {
-    try { return JSON.parse(localStorage.getItem(NOTIFIED_KEY) || '{}'); } catch { return {}; }
-}
-
-function saveNotified(entries) {
-    try { localStorage.setItem(NOTIFIED_KEY, JSON.stringify(entries)); } catch { /* Notification history is optional. */ }
 }
 
 export async function requestReminderPermission() {
@@ -112,11 +219,14 @@ export async function subscribeToPushNotifications(user = window.currentUser) {
 }
 
 async function loadReminderData() {
-    const [{ data: assignments }, { data: customEvents }, { data: courses }] = await Promise.all([
+    const results = await Promise.all([
         supabaseClient.from('assignments').select('*'),
         supabaseClient.from('custom_events').select('*'),
         supabaseClient.from('courses').select('*'),
     ]);
+    const failed = results.find((result) => result.error)?.error;
+    if (failed) throw failed;
+    const [{ data: assignments }, { data: customEvents }, { data: courses }] = results;
     return { assignments: assignments || [], customEvents: (customEvents || []).filter((event) => event.is_active !== false), courses: courses || [] };
 }
 
@@ -138,13 +248,13 @@ export async function renderReminderDashboard() {
     card.className = 'lg:col-span-2 bg-zinc-50 dark:bg-brand-800 p-6 rounded-2xl border border-zinc-200 dark:border-brand-700';
     const prefs = getReminderPreferences();
     const data = await loadReminderData();
-    const items = collectReminderItems(data.assignments, data.customEvents, data.courses).slice(0, 4);
+    const items = collectReminderItems(data.assignments, data.customEvents, data.courses, new Date(), prefs.timezone).slice(0, 4);
     const nextAction = items[0]
         ? items[0].daysUntil <= 0 ? `Start with “${items[0].title}” today.` : `Next step: plan time for “${items[0].title}”.`
         : 'Nothing upcoming. Add a due date or calendar event to see it here.';
     card.innerHTML = `
         <div class="flex items-start justify-between gap-3 mb-4">
-            <div><h3 class="text-md font-bold text-zinc-800 dark:text-zinc-200">🔔 Upcoming Reminders</h3><p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">${prefs.enabled ? 'Due dates and calendar plans, kept on this device.' : 'Reminders are paused in Settings.'}</p></div>
+            <div><h3 class="text-md font-bold text-zinc-800 dark:text-zinc-200">Upcoming reminders</h3><p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">${prefs.enabled ? `Checked at ${escapeHtml(prefs.time)} in ${escapeHtml(prefs.timezone)}.` : 'Reminders are paused in Settings.'}</p></div>
             <button type="button" onclick="openSettingsModal(); switchSettingsTab('study')" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Manage</button>
         </div>
         <p class="mb-3 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-200">${escapeHtml(nextAction)}</p>
@@ -154,12 +264,17 @@ export async function renderReminderDashboard() {
 }
 
 export async function checkDueReminders() {
-    const prefs = getReminderPreferences();
+    const userId = typeof window !== 'undefined' ? window.currentUser?.id : activeReminderUserId;
+    if (!userId || activeReminderUserId !== userId) return;
+    const prefs = getReminderPreferences(userId);
     if (!prefs.enabled || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-    const data = await loadReminderData();
-    const notified = getNotified();
     const now = new Date();
-    const eligible = collectReminderItems(data.assignments, data.customEvents, data.courses, now).filter((item) => prefs.offsets.includes(item.daysUntil));
+    if (!isReminderTimeReached(prefs.time, prefs.timezone, now)) return;
+    const data = await loadReminderData();
+    if (activeReminderUserId !== userId || window.currentUser?.id !== userId) return;
+    const notifiedKey = accountKey(NOTIFIED_PREFIX, userId);
+    const notified = getNotified(notifiedKey);
+    const eligible = collectReminderItems(data.assignments, data.customEvents, data.courses, now, prefs.timezone).filter((item) => prefs.offsets.includes(item.daysUntil));
     eligible.forEach((item) => {
         const key = `${item.id}:${item.date}:${item.daysUntil}`;
         if (notified[key]) return;
@@ -168,11 +283,113 @@ export async function checkDueReminders() {
     });
     // Keep one month of local notification markers.
     Object.keys(notified).forEach((key) => { if (Date.now() - notified[key] > 31 * 86400000) delete notified[key]; });
-    saveNotified(notified);
+    saveNotified(notifiedKey, notified);
+}
+
+function getNotified(key) {
+    try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch { return {}; }
+}
+
+function saveNotified(key, entries) {
+    try { localStorage.setItem(key, JSON.stringify(entries)); } catch { /* Notification history is optional. */ }
+}
+
+async function writeReminderSchedule(userId, schedule) {
+    const { data, error } = await supabaseClient.from('profiles')
+        .update({
+            reminders_enabled: schedule.enabled,
+            reminder_offsets: schedule.offsets,
+            reminder_time: schedule.time,
+            reminder_timezone: schedule.timezone,
+        })
+        .eq('user_id', userId)
+        .select('reminders_enabled, reminder_offsets, reminder_time, reminder_timezone')
+        .maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error('Your reminder settings could not be found. Reopen Settings and try again.');
+    return normalizeSchedule({
+        enabled: data.reminders_enabled,
+        offsets: data.reminder_offsets,
+        time: data.reminder_time,
+        timezone: data.reminder_timezone,
+    });
+}
+
+export async function initializeReminderSettings(user = typeof window !== 'undefined' ? window.currentUser : null) {
+    const userId = user?.id;
+    if (!userId) return null;
+    activeReminderUserId = userId;
+    const cached = readAccountSchedule(userId);
+    activeSchedule = cached?.schedule || normalizeSchedule();
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        if (cached?.pending) registerReminderOnlineListener();
+        return activeSchedule;
+    }
+
+    try {
+        if (cached?.pending) {
+            const saved = await writeReminderSchedule(userId, cached.schedule);
+            if (activeReminderUserId !== userId || window.currentUser?.id !== userId) return null;
+            activeSchedule = saved;
+            writeAccountSchedule(userId, saved, false);
+            refreshReminderSettings();
+            return saved;
+        }
+
+        const { data, error } = await supabaseClient.from('profiles')
+            .select('reminders_enabled, reminder_offsets, reminder_time, reminder_timezone')
+            .eq('user_id', userId)
+            .maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error('Your reminder settings could not be found.');
+        if (activeReminderUserId !== userId || window.currentUser?.id !== userId) return null;
+
+        const schedule = normalizeSchedule({
+            enabled: data.reminders_enabled,
+            offsets: data.reminder_offsets,
+            time: data.reminder_time || cached?.schedule.time,
+            timezone: data.reminder_timezone || cached?.schedule.timezone,
+        });
+        activeSchedule = schedule;
+        writeAccountSchedule(userId, schedule, false);
+        if (!validReminderTime(data.reminder_time) || !isValidReminderTimezone(data.reminder_timezone)) {
+            try {
+                const saved = await writeReminderSchedule(userId, schedule);
+                if (activeReminderUserId === userId && window.currentUser?.id === userId) {
+                    activeSchedule = saved;
+                    writeAccountSchedule(userId, saved, false);
+                }
+            } catch (saveError) {
+                writeAccountSchedule(userId, schedule, true);
+                console.warn('Reminder defaults will sync when the connection is available:', saveError.message || saveError);
+            }
+        }
+        refreshReminderSettings();
+        return activeSchedule;
+    } catch (error) {
+        registerReminderOnlineListener();
+        console.warn('Reminder settings could not be refreshed:', error.message || error);
+        refreshReminderSettings();
+        return activeSchedule;
+    }
+}
+
+function registerReminderOnlineListener() {
+    if (onlineListener || typeof window === 'undefined') return;
+    onlineListener = () => {
+        const userId = activeReminderUserId;
+        if (!userId || window.currentUser?.id !== userId) return;
+        initializeReminderSettings(window.currentUser).then(() => {
+            if (window.currentUser?.id === userId) startReminderService();
+        }).catch((error) => console.warn('Reminder settings will retry after reconnect:', error.message || error));
+    };
+    window.addEventListener('online', onlineListener);
 }
 
 export function startReminderService() {
     if (reminderTimer) clearInterval(reminderTimer);
+    if (!activeReminderUserId) return;
     renderReminderDashboard().catch(() => {});
     checkDueReminders().catch(() => {});
     reminderTimer = setInterval(() => checkDueReminders().catch(() => {}), 15 * 60 * 1000);
@@ -181,6 +398,10 @@ export function startReminderService() {
 export function stopReminderService() {
     if (reminderTimer) clearInterval(reminderTimer);
     reminderTimer = null;
+    if (onlineListener && typeof window !== 'undefined') window.removeEventListener('online', onlineListener);
+    onlineListener = null;
+    activeReminderUserId = null;
+    activeSchedule = null;
 }
 
 export function refreshReminderSettings() {
@@ -188,20 +409,93 @@ export function refreshReminderSettings() {
     const prefs = getReminderPreferences();
     const toggle = document.getElementById('remindersEnabled');
     const schedule = document.getElementById('reminderSchedule');
+    const time = document.getElementById('reminderTime');
+    const timezoneLabel = document.getElementById('reminderTimezoneLabel');
     if (toggle) toggle.checked = prefs.enabled;
-    if (schedule) schedule.value = prefs.offsets.join(',');
+    if (schedule) {
+        schedule.querySelector('[data-current-reminder-schedule]')?.remove();
+        const offsetsValue = prefs.offsets.join(',');
+        if (![...schedule.options].some((option) => option.value === offsetsValue)) {
+            const option = document.createElement('option');
+            option.value = offsetsValue;
+            option.dataset.currentReminderSchedule = 'true';
+            option.textContent = `Current schedule: ${prefs.offsets.map((offset) => offset === 0 ? 'due date' : `${offset} day${offset === 1 ? '' : 's'} before`).join(', ')}`;
+            schedule.insertBefore(option, schedule.firstChild);
+        }
+        schedule.value = offsetsValue;
+    }
+    if (time) time.value = prefs.time;
+    if (timezoneLabel) {
+        let timezoneName = '';
+        try {
+            timezoneName = new Intl.DateTimeFormat('en-US', { timeZone: prefs.timezone, timeZoneName: 'long' }).formatToParts(new Date()).find((part) => part.type === 'timeZoneName')?.value || '';
+        } catch { /* The stored value was already validated. */ }
+        timezoneLabel.textContent = `Time zone: ${prefs.timezone}${timezoneName ? ` (${timezoneName})` : ''}. This stays with your account on other devices.`;
+    }
 }
 
 export async function saveReminderSettingsFromUI() {
+    const userId = typeof window !== 'undefined' ? window.currentUser?.id : null;
+    if (!userId) return;
     const enabled = document.getElementById('remindersEnabled')?.checked !== false;
-    const offsets = String(document.getElementById('reminderSchedule')?.value || '0').split(',').map(Number);
-    saveReminderPreferences({ enabled, offsets });
-    if (window.currentUser?.id && navigator.onLine !== false) {
-        await supabaseClient.from('profiles').update({ reminders_enabled: enabled, reminder_offsets: offsets }).eq('user_id', window.currentUser.id);
-    }
+    const offsets = String(document.getElementById('reminderSchedule')?.value || DEFAULT_REMINDER_OFFSETS.join(',')).split(',').map(Number);
+    const time = document.getElementById('reminderTime')?.value;
     const message = document.getElementById('reminderSettingsMsg');
-    if (message) { message.textContent = enabled ? 'Reminder schedule saved on this device.' : 'Reminders are paused on this device.'; message.classList.remove('hidden'); }
+    if (!validReminderTime(time)) {
+        if (message) {
+            message.textContent = 'Choose a valid reminder time.';
+            message.classList.remove('hidden');
+        }
+        return;
+    }
+    const schedule = saveReminderPreferences({ enabled, offsets, time }, userId);
+    if (navigator.onLine !== false) {
+        try {
+            const saved = await writeReminderSchedule(userId, schedule);
+            if (activeReminderUserId !== userId || window.currentUser?.id !== userId) return;
+            activeSchedule = saved;
+            writeAccountSchedule(userId, saved, false);
+            if (message) message.textContent = saved.enabled
+                ? `Saved. Reminders use ${saved.time} in ${saved.timezone}.`
+                : 'Saved. Reminders are paused.';
+        } catch (error) {
+            writeAccountSchedule(userId, schedule, true);
+            registerReminderOnlineListener();
+            if (message) message.textContent = `Saved on this device. It will sync when you reconnect. ${error.message || ''}`.trim();
+        }
+    } else if (message) {
+        message.textContent = 'Saved on this device. It will sync when you reconnect.';
+        registerReminderOnlineListener();
+    }
+    if (message) message.classList.remove('hidden');
+    refreshReminderSettings();
+    renderReminderDashboard().catch(() => {});
     startReminderService();
+}
+
+export async function useDeviceTimezoneForReminders() {
+    const userId = typeof window !== 'undefined' ? window.currentUser?.id : null;
+    if (!userId) return;
+    const schedule = saveReminderPreferences({ timezone: getDeviceReminderTimezone() }, userId);
+    refreshReminderSettings();
+    const message = document.getElementById('reminderSettingsMsg');
+    if (navigator.onLine !== false) {
+        try {
+            const saved = await writeReminderSchedule(userId, schedule);
+            if (activeReminderUserId !== userId || window.currentUser?.id !== userId) return;
+            activeSchedule = saved;
+            writeAccountSchedule(userId, saved, false);
+            if (message) message.textContent = `Time zone updated to ${saved.timezone}.`;
+        } catch (error) {
+            writeAccountSchedule(userId, schedule, true);
+            registerReminderOnlineListener();
+            if (message) message.textContent = `Time zone saved on this device and will sync when you reconnect. ${error.message || ''}`.trim();
+        }
+    } else if (message) {
+        message.textContent = 'Time zone saved on this device and will sync when you reconnect.';
+        registerReminderOnlineListener();
+    }
+    if (message) message.classList.remove('hidden');
 }
 
 if (typeof window !== 'undefined') {
@@ -212,4 +506,5 @@ if (typeof window !== 'undefined') {
         if (message) { message.textContent = result.message; message.classList.remove('hidden'); }
     };
     window.saveReminderSettingsFromUI = saveReminderSettingsFromUI;
+    window.useDeviceTimezoneForReminders = useDeviceTimezoneForReminders;
 }

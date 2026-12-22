@@ -24,3 +24,6 @@ verify_jwt = false
 # than a user JWT; it processes only opted-in, entitled Canvas connections.
 [functions.canvas-scheduled-sync]
 verify_jwt = false
+
+[functions.send-due-reminders]
+verify_jwt = false

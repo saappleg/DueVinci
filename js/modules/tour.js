@@ -8,16 +8,53 @@ const ONBOARDING_KEY = 'duevinci_onboarding_v1';
 export const WHATS_NEW_VERSION = '2.8.0';
 const WHATS_NEW_SEEN_KEY = 'duevinci_whats_new_seen';
 const WHATS_NEW_SEEN_VALUE = `v${WHATS_NEW_VERSION}`;
+const WHATS_NEW_ITEMS = [
+    ['Nursing Hub', 'Track rotations and skills, practice fictional care plans and dosage arithmetic, and review anatomy and flashcards. Do not enter real patient information.'],
+    ['More Useful Grades and GPA Estimates', 'Use weighted grade categories, estimate a target score, and calculate a credit-weighted GPA. Compare recent grades and term trends.'],
+    ['Plan Coursework in Smaller Steps', 'Repeat coursework, split assignments into subtasks, track partial progress, and turn instructions into editable checklist proposals. Take timed mock exams from your notes and exchange flashcards as Anki text or CSV.'],
+    ['Connect Calendars and Plan from Events', 'Pro can import read-only events from configured Google Calendar and Outlook connections, and SNHU Brightspace feeds. Convert a calendar event into an assignment when you choose.'],
+    ['More Context for Study Support', 'Socratic Tutor can return checked excerpts from selected course materials. Optional Canvas refresh and posted-grade alerts help you keep imported coursework current.'],
+    ['Personalized Study Estimates', 'Opt in to Pro study-plan estimates based on recent focus sessions and completed coursework. Clear this history in Settings at any time.'],
+    ['Move into a New Term', 'Copy course setup into a new term while the original term, assignments, and lesson progress stay in place. Calendar events converted to assignments remain on the calendar.'],
+];
 const COURSEWORK_IMPORTER_REPO = 'https://github.com/saappleg/duevinci-coursework-importer';
 const IMPORTER_POLL_SUBMITTED_KEY = 'duevinci_importer_beta_poll_submitted_v2';
 const IMPORTER_BETA_DISMISSED_KEY = 'duevinci_importer_beta_dismissed_v2';
 const tourModalReturnFocus = new WeakMap();
+const tourModalClosers = new WeakMap();
+
+function isVisibleFocusTarget(target) {
+    if (!target?.isConnected || target === document.body || target === document.documentElement || typeof target.focus !== 'function' || target.closest?.('.hidden, [aria-hidden="true"]')) return false;
+    return typeof target.getClientRects !== 'function' || target.getClientRects().length > 0;
+}
+
+function closeOtherDialogs(activeModal) {
+    const settings = document.getElementById('settingsModal');
+    if (settings && !settings.classList.contains('hidden')) window.closeSettingsModal?.();
+    const support = document.getElementById('supportModal');
+    if (support && !support.classList.contains('hidden')) window.closeSupportModal?.();
+
+    document.querySelectorAll('#firstRunOnboarding, #whatsNewModal, #importerBetaModal').forEach((modal) => {
+        if (modal === activeModal || modal.classList.contains('hidden')) return;
+        const close = tourModalClosers.get(modal);
+        if (close) close();
+        else hideTourModal(modal);
+    });
+}
 
 function showTourModal(modal, closeModal) {
     if (!modal) return;
-    if (modal.classList.contains('hidden')) tourModalReturnFocus.set(modal, document.activeElement);
+    closeOtherDialogs(modal);
+    if (modal.classList.contains('hidden')) {
+        const activeTarget = document.activeElement;
+        tourModalReturnFocus.set(modal, isVisibleFocusTarget(activeTarget) ? activeTarget : null);
+    }
+    tourModalClosers.set(modal, closeModal);
     modal.classList.remove('hidden');
     modal.setAttribute('aria-hidden', 'false');
+    modal.inert = false;
+    const dialog = modal.querySelector('[role="dialog"]');
+    if (dialog && !dialog.hasAttribute('tabindex')) dialog.tabIndex = -1;
     if (modal.dataset.a11yBound !== 'true') {
         modal.addEventListener('keydown', (event) => {
             if (event.key === 'Escape') {
@@ -27,23 +64,32 @@ function showTourModal(modal, closeModal) {
             }
             if (event.key !== 'Tab') return;
             const focusable = [...modal.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')]
-                .filter((element) => !element.disabled && element.offsetParent !== null);
-            if (!focusable.length) return;
+                .filter((element) => !element.disabled && element.offsetParent !== null && !element.closest('[aria-hidden="true"], .hidden'));
+            if (!focusable.length) {
+                event.preventDefault();
+                modal.querySelector('[role="dialog"]')?.focus();
+                return;
+            }
             const first = focusable[0];
             const last = focusable[focusable.length - 1];
-            if (event.shiftKey && document.activeElement === first) {
+            const activeIndex = focusable.indexOf(document.activeElement);
+            if (event.shiftKey && activeIndex <= 0) {
                 event.preventDefault();
                 last.focus();
-            } else if (!event.shiftKey && document.activeElement === last) {
+            } else if (!event.shiftKey && (activeIndex === focusable.length - 1 || activeIndex === -1)) {
                 event.preventDefault();
                 first.focus();
             }
         });
         modal.dataset.a11yBound = 'true';
     }
-    const focusTarget = modal.querySelector('[data-modal-close], button, a[href]');
+    const focusTarget = modal.querySelector('[data-modal-initial-focus]')
+        || modal.querySelector('[data-modal-close]')
+        || modal.querySelector('button:not([disabled]), a[href]');
     if (focusTarget) {
-        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => focusTarget.focus());
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => {
+            if (!modal.classList.contains('hidden') && modal.contains(focusTarget)) focusTarget.focus();
+        });
         else focusTarget.focus();
     }
 }
@@ -52,41 +98,61 @@ function hideTourModal(modal) {
     if (!modal) return;
     modal.classList.add('hidden');
     modal.setAttribute('aria-hidden', 'true');
+    modal.inert = true;
     const trigger = tourModalReturnFocus.get(modal);
-    if (trigger && typeof trigger.focus === 'function') trigger.focus();
+    if (isVisibleFocusTarget(trigger)) {
+        trigger.focus();
+    } else {
+        const fallback = [...document.querySelectorAll('#dashboardGrid h1, #dashboardGrid h2, main h1, main h2')]
+            .find(isVisibleFocusTarget);
+        if (fallback) {
+            fallback.tabIndex = -1;
+            fallback.focus({ preventScroll: true });
+        } else if (modal.contains?.(document.activeElement)) {
+            document.activeElement?.blur?.();
+        }
+    }
     tourModalReturnFocus.delete(modal);
 }
 
 function onboardingKey(user) { return `${ONBOARDING_KEY}:${user?.id || 'guest'}`; }
 
 export function showFirstRunOnboarding(user) {
-    if (typeof document === 'undefined' || getCurrentPageName() !== 'index' || !user?.id || localStorage.getItem(onboardingKey(user))) return;
-    if (document.getElementById('firstRunOnboarding')) return;
+    if (typeof document === 'undefined' || getCurrentPageName() !== 'index' || !user?.id) return false;
+    try {
+        if (localStorage.getItem(onboardingKey(user))) return false;
+    } catch { /* The onboarding can still be dismissed for this visit. */ }
+    if (document.getElementById('firstRunOnboarding')) return true;
     const modal = document.createElement('div');
     modal.id = 'firstRunOnboarding';
-    modal.className = 'fixed inset-0 z-[70] flex items-center justify-center p-4 bg-zinc-950/65 backdrop-blur-sm';
+    modal.className = 'fixed inset-0 z-[70] hidden flex items-start justify-center overflow-y-auto bg-zinc-950/65 px-3 py-3 sm:items-center sm:p-4';
+    modal.setAttribute('aria-hidden', 'true');
     modal.innerHTML = `
-        <div class="w-full max-w-lg overflow-hidden rounded-3xl border border-white/20 bg-white shadow-2xl dark:bg-brand-800">
-            <div class="bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 px-6 py-7 text-white">
-                <img src="assets/images/maestro-logo.svg" alt="DueVinci" class="h-10 w-10 rounded-xl bg-white/15 p-1.5 mb-4">
-                <h2 class="text-2xl font-black">Set up your study space</h2>
-                <p class="mt-1 text-sm text-white/85">A short checklist to make your dashboard useful from day one.</p>
-            </div>
-            <div class="p-6">
-                <ol class="space-y-2 text-sm text-zinc-700 dark:text-zinc-200">
-                    <li class="flex items-center justify-between gap-3 rounded-2xl border border-zinc-200 p-3 dark:border-brand-700"><span class="flex min-w-0 gap-3"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-black text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">1</span><span><strong class="block">Add a class</strong><span class="text-xs text-zinc-500 dark:text-zinc-400">Create a home for your coursework.</span></span></span><button type="button" id="onboardingAddClass" class="shrink-0 text-xs font-bold text-indigo-600 dark:text-indigo-300">Open</button></li>
-                    <li class="flex items-center justify-between gap-3 rounded-2xl border border-zinc-200 p-3 dark:border-brand-700"><span class="flex min-w-0 gap-3"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-black text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">2</span><span><strong class="block">Import a syllabus</strong><span class="text-xs text-zinc-500 dark:text-zinc-400">Let DueVinci build your plan from it.</span></span></span><button type="button" id="onboardingImportSyllabus" class="shrink-0 text-xs font-bold text-indigo-600 dark:text-indigo-300">Open</button></li>
-                    <li class="flex items-center justify-between gap-3 rounded-2xl border border-zinc-200 p-3 dark:border-brand-700"><span class="flex min-w-0 gap-3"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-black text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">3</span><span><strong class="block">Choose your workspace</strong><span class="text-xs text-zinc-500 dark:text-zinc-400">Hide cards and arrange your dashboard.</span></span></span><button type="button" id="onboardingWorkspace" class="shrink-0 text-xs font-bold text-indigo-600 dark:text-indigo-300">Open</button></li>
-                    <li class="flex items-center justify-between gap-3 rounded-2xl border border-zinc-200 p-3 dark:border-brand-700"><span class="flex min-w-0 gap-3"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-black text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">4</span><span><strong class="block">Try Study Companion</strong><span class="text-xs text-zinc-500 dark:text-zinc-400">Ask for guided help in a course context.</span></span></span><button type="button" id="onboardingTutor" class="shrink-0 text-xs font-bold text-indigo-600 dark:text-indigo-300">Open</button></li>
+        <section role="dialog" aria-modal="true" aria-labelledby="onboardingTitle" aria-describedby="onboardingDescription" tabindex="-1" class="onboarding-setup-dialog my-auto flex max-h-[calc(100vh-1.5rem)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-brand-600 dark:bg-brand-800">
+            <header class="shrink-0 border-b border-zinc-200 bg-zinc-50 px-4 py-5 dark:border-brand-700 dark:bg-brand-900 sm:px-6">
+                <h2 id="onboardingTitle" data-modal-initial-focus tabindex="-1" class="text-xl font-bold text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:text-white dark:focus-visible:ring-offset-brand-900">Set up your study space</h2>
+                <p id="onboardingDescription" class="mt-1 text-sm text-zinc-600 dark:text-zinc-300">Start with the classes and coursework you want to track.</p>
+            </header>
+            <div class="onboarding-setup-steps min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
+                <ol class="divide-y divide-zinc-200 text-sm text-zinc-700 dark:divide-brand-700 dark:text-zinc-200">
+                    <li class="flex items-center justify-between gap-3 py-3"><span class="min-w-0"><strong class="block">Add a class</strong><span class="text-xs text-zinc-500 dark:text-zinc-400">Create a home for your coursework.</span></span><button type="button" id="onboardingAddClass" class="min-h-[44px] shrink-0 px-3 text-sm font-bold text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-300">Open</button></li>
+                    <li class="flex items-center justify-between gap-3 py-3"><span class="min-w-0"><strong class="block">Import a syllabus</strong><span class="text-xs text-zinc-500 dark:text-zinc-400">Let DueVinci build your plan from it.</span></span><button type="button" id="onboardingImportSyllabus" class="min-h-[44px] shrink-0 px-3 text-sm font-bold text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-300">Open</button></li>
+                    <li class="flex items-center justify-between gap-3 py-3"><span class="min-w-0"><strong class="block">Choose your workspace</strong><span class="text-xs text-zinc-500 dark:text-zinc-400">Hide cards and arrange your dashboard.</span></span><button type="button" id="onboardingWorkspace" class="min-h-[44px] shrink-0 px-3 text-sm font-bold text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-300">Open</button></li>
+                    <li class="flex items-center justify-between gap-3 py-3"><span class="min-w-0"><strong class="block">Try Study Companion</strong><span class="text-xs text-zinc-500 dark:text-zinc-400">Ask for guided help in a course context.</span></span><button type="button" id="onboardingTutor" class="min-h-[44px] shrink-0 px-3 text-sm font-bold text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-300">Open</button></li>
                 </ol>
-                <div class="mt-5 grid gap-2 sm:grid-cols-2">
-                    <button type="button" id="onboardingTour" class="rounded-xl bg-zinc-100 px-4 py-3 text-sm font-bold text-zinc-800 hover:bg-zinc-200 dark:bg-brand-700 dark:text-white dark:hover:bg-brand-600">Take the quick tour</button>
-                    <button type="button" id="onboardingDismiss" class="rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white hover:bg-indigo-700">I’ll set this up later</button>
-                </div>
             </div>
-        </div>`;
+            <div class="onboarding-setup-footer flex shrink-0 flex-col gap-2 border-t border-zinc-200 p-4 dark:border-brand-700 sm:flex-row sm:justify-end sm:p-6">
+                <button type="button" id="onboardingTour" class="min-h-[44px] rounded-lg border border-zinc-300 px-4 py-2 text-sm font-semibold text-zinc-800 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-brand-600 dark:text-white dark:hover:bg-brand-700">Take the quick tour</button>
+                <button type="button" id="onboardingDismiss" data-modal-close class="min-h-[44px] rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-brand-800">I’ll set this up later</button>
+            </div>
+        </section>`;
     document.body.appendChild(modal);
-    const finish = () => { localStorage.setItem(onboardingKey(user), 'true'); modal.remove(); };
+    const finish = () => {
+        try { localStorage.setItem(onboardingKey(user), 'true'); } catch { /* The dialog can still close for this visit. */ }
+        hideTourModal(modal);
+        modal.remove();
+    };
+    showTourModal(modal, finish);
     modal.addEventListener('click', (event) => {
         if (event.target === modal) finish();
     });
@@ -101,6 +167,25 @@ export function showFirstRunOnboarding(user) {
     document.getElementById('onboardingTutor')?.addEventListener('click', () => { finish(); navigateTo('tutor/index.html'); });
     document.getElementById('onboardingTour')?.addEventListener('click', () => { finish(); startWalkthrough(false); });
     document.getElementById('onboardingDismiss')?.addEventListener('click', finish);
+    return true;
+}
+
+export function showDashboardStartupNotice(user) {
+    if (typeof document === 'undefined' || getCurrentPageName() !== 'index' || !user?.id) return;
+    if (showFirstRunOnboarding(user)) return;
+    let onboardingSeen = false;
+    let whatsNewSeen = false;
+    try {
+        onboardingSeen = localStorage.getItem(onboardingKey(user)) === 'true';
+        whatsNewSeen = localStorage.getItem(WHATS_NEW_SEEN_KEY) === WHATS_NEW_SEEN_VALUE;
+    } catch { return; }
+    if (!onboardingSeen || whatsNewSeen) return;
+    const userId = user.id;
+    setTimeout(() => {
+        if (window.currentUser?.id !== userId || getCurrentPageName() !== 'index') return;
+        if (document.querySelector('#settingsModal:not(.hidden), #supportModal:not(.hidden), #firstRunOnboarding:not(.hidden)')) return;
+        openWhatsNewModal();
+    }, 700);
 }
 
 export function startWalkthrough(manualStart = false) {
@@ -118,7 +203,7 @@ export function startWalkthrough(manualStart = false) {
 
     if (page === 'index' || page === 'index.html') {
         steps = [
-            { popover: { title: 'Welcome to DueVinci! 🎓', description: 'Your streamlined academic command center. Let’s explore your key tools.' } },
+            { popover: { title: 'Welcome to DueVinci!', description: 'Your streamlined academic command center. Let’s explore your key tools.' } },
             { element: 'aside nav', popover: { title: '1. Navigation Bar', description: 'Quickly toggle between Dashboard, Classes, Grades, and Calendar.', side: "right" } },
             { element: '#timerContent', popover: { title: '2. Focus Timer', description: 'Run Pomodoro study blocks. When the sidebar collapses, this stays visible as a floating widget on your screen.', side: "right" } },
             { element: '#upNextList', popover: { title: '3. Up Next Deadlines', description: 'Shows chronological upcoming lessons across all your classes. Click any checkmark when you finish a lesson.', side: "top" } },
@@ -127,20 +212,20 @@ export function startWalkthrough(manualStart = false) {
         ];
     } else if (page === 'courses' || page === 'courses.html') {
         steps = [
-            { popover: { title: 'Class & Syllabus Center 📚', description: 'Here is where you set up your classes and automatically parse coursework.' } },
+            { popover: { title: 'Class & Syllabus Center', description: 'Here is where you set up your classes and automatically parse coursework.' } },
             { element: '#courseForm', popover: { title: '1. Add a Class', description: 'Pick an emoji, type your course code (e.g. CS101), select a color badge, and click Add.', side: "bottom" } },
             { element: '#termFoldersGrid', popover: { title: '2. Term Folders', description: 'Create folders for your semesters, set their date ranges, and choose a term from each class row to organize your courses.', side: "top" } },
             { element: '#alphabeticalCourseList', popover: { title: '3. Syllabus & AI Scanner', description: 'Click any class card to open its modal. You can upload a PDF syllabus or a screenshot of lessons to let Gemini AI build your schedule automatically. Choose which coursework appears in Grades with the Include in Grades checkbox.', side: "top" } }
         ];
     } else if (page === 'grades' || page === 'grades.html') {
         steps = [
-            { popover: { title: 'Academic Performance 💯', description: 'Keep track of course averages and calculate your cumulative GPA in real-time.' } },
+            { popover: { title: 'Academic Performance', description: 'Keep track of course averages and calculate your cumulative GPA in real-time.' } },
             { element: '#gpaBadgeContainer', popover: { title: '1. Cumulative GPA', description: 'Your overall GPA is dynamically calculated and pinned in the top header. You can switch between 4.0 and 5.0 scales in Settings.', side: "bottom" } },
             { element: '#gradesContainer', popover: { title: '2. Entering Grades', description: 'Choose coursework from the Classes page with Include in Grades, then enter its percentage here. Check "Exclude" for pass/fail assignments. Hide completed classes in Settings to remove them from grade totals.', side: "top" } }
         ];
     } else if (page === 'calendar' || page === 'calendar.html') {
         steps = [
-            { popover: { title: 'Master Schedule 📅', description: 'A unified timeline of all your deadlines and study events.' } },
+            { popover: { title: 'Master Schedule', description: 'A unified timeline of all your deadlines and study events.' } },
             { element: '#calendar', popover: { title: '1. Due Dates & Events', description: 'Coursework targets show up here automatically. Click any assignment event to mark it complete immediately.', side: "top" } },
             { element: 'button[onclick="openEventModal()"]', popover: { title: '2. Custom Events', description: 'Add your own exams, study group meetings, or project deadlines.', side: "bottom" } },
             { element: 'button[onclick="exportToICS()"]', popover: { title: '3. Calendar Export (.ics)', description: 'Download your entire schedule as an .ics file to sync with Apple Calendar, Google Calendar, or Outlook.', side: "bottom" } }
@@ -192,77 +277,24 @@ export function ensureWhatsNewModalExists() {
     if (typeof document === 'undefined' || document.getElementById('whatsNewModal')) return;
     const div = document.createElement('div');
     div.id = 'whatsNewModal';
-    div.className = 'fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/70 backdrop-blur-sm hidden p-4';
+    div.className = 'fixed inset-0 z-50 hidden flex items-start justify-center overflow-y-auto bg-zinc-900/70 px-3 py-3 sm:items-center sm:p-4';
     div.setAttribute('aria-hidden', 'true');
     div.innerHTML = `
-        <div role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle" class="bg-white dark:bg-brand-800 border border-zinc-200 dark:border-brand-600 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-            <div class="p-6 pb-4 border-b border-zinc-100 dark:border-brand-700 flex items-center justify-between bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-transparent">
-                <div class="flex items-center gap-3">
-                    <span class="text-3xl">✨</span>
-                    <div>
-                        <h3 id="whatsNewTitle" class="font-black text-lg text-zinc-900 dark:text-white">What's New in DueVinci</h3>
-                        <p class="text-xs text-indigo-600 dark:text-indigo-400 font-bold">Version ${WHATS_NEW_VERSION} Feature Drop</p>
-                    </div>
+        <section role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle" tabindex="-1" class="my-auto flex max-h-[calc(100vh-1.5rem)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-brand-600 dark:bg-brand-800">
+            <header class="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-200 bg-zinc-50 p-4 dark:border-brand-700 dark:bg-brand-900 sm:p-6">
+                <div>
+                    <h2 id="whatsNewTitle" class="text-lg font-bold text-zinc-900 dark:text-white">What's New in DueVinci</h2>
+                    <p class="text-xs text-zinc-600 dark:text-zinc-400">Version ${WHATS_NEW_VERSION}</p>
                 </div>
-                <button type="button" data-modal-close aria-label="Close What's New" onclick="closeWhatsNewModal()" class="text-zinc-400 hover:text-zinc-700 dark:hover:text-white text-lg">✕</button>
+                <button type="button" data-modal-close aria-label="Close What's New" onclick="closeWhatsNewModal()" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-zinc-600 hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-zinc-300 dark:hover:bg-brand-700">✕</button>
+            </header>
+            <div class="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 text-xs sm:p-6">
+                ${WHATS_NEW_ITEMS.map(([title, description]) => `<section class="border-b border-zinc-200 pb-3 last:border-0 last:pb-0 dark:border-brand-700"><h3 class="text-sm font-semibold text-zinc-900 dark:text-white">${title}</h3><p class="mt-1 leading-relaxed text-zinc-600 dark:text-zinc-300">${description}</p></section>`).join('')}
             </div>
-            <div class="p-6 space-y-3.5 max-h-[70vh] overflow-y-auto text-xs">
-                <div class="flex gap-3 p-3 bg-indigo-50 dark:bg-indigo-950/20 rounded-xl border border-indigo-200/70 dark:border-indigo-900/50">
-                    <span class="text-2xl shrink-0">📆</span>
-                    <div>
-                        <div class="font-bold text-zinc-900 dark:text-white text-sm">Course and Term Date Windows</div>
-                        <p class="text-zinc-600 dark:text-zinc-300 mt-0.5 leading-relaxed">Set start and end dates for classes and terms. The planner keeps coursework inside those windows and automatically archives terms after they end.</p>
-                    </div>
-                </div>
-                <div class="flex gap-3 p-3 bg-emerald-50 dark:bg-emerald-950/20 rounded-xl border border-emerald-200/70 dark:border-emerald-900/50">
-                    <span class="text-2xl shrink-0">🔎</span>
-                    <div>
-                        <div class="font-bold text-zinc-900 dark:text-white text-sm">Find and Organize Classes</div>
-                        <p class="text-zinc-600 dark:text-zinc-300 mt-0.5 leading-relaxed">Search classes and terms, select several classes at once, and move them into a term from a dropdown. Hide completed classes in Settings, or search and restore archived terms.</p>
-                    </div>
-                </div>
-                <div class="flex gap-3 p-3 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200/70 dark:border-brand-700">
-                    <span class="text-2xl shrink-0">📚</span>
-                    <div>
-                        <div class="font-bold text-zinc-900 dark:text-white text-sm">Weekly Course Progress and Effort</div>
-                        <p class="text-zinc-600 dark:text-zinc-300 mt-0.5 leading-relaxed">See progress for the current week in paced classes. Add a time estimate to coursework so balanced study blocks reflect how long each task should take.</p>
-                    </div>
-                </div>
-                <div class="flex gap-3 p-3 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200/70 dark:border-brand-700">
-                    <span class="text-2xl shrink-0">🌤️</span>
-                    <div>
-                        <div class="font-bold text-zinc-900 dark:text-white text-sm">Protected Study Dates</div>
-                        <p class="text-zinc-600 dark:text-zinc-300 mt-0.5 leading-relaxed">Mark holidays, exams, or other unavailable days. Smart Plan and overdue balancing keep study blocks off protected dates and rest days.</p>
-                    </div>
-                </div>
-                <div class="flex gap-3 p-3 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200/70 dark:border-brand-700">
-                    <span class="text-2xl shrink-0">💳</span>
-                    <div>
-                        <div class="font-bold text-zinc-900 dark:text-white text-sm">More Reliable Subscription Recovery</div>
-                        <p class="text-zinc-600 dark:text-zinc-300 mt-0.5 leading-relaxed">Billing settings can refresh your subscription directly from Stripe, and duplicate billing notifications are safely ignored.</p>
-                    </div>
-                </div>
-                <div class="flex gap-3 p-3 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200/70 dark:border-brand-700">
-                    <span class="text-2xl shrink-0">♿</span>
-                    <div>
-                        <div class="font-bold text-zinc-900 dark:text-white text-sm">Smoother, Safer Modals</div>
-                        <p class="text-zinc-600 dark:text-zinc-300 mt-0.5 leading-relaxed">Keyboard focus, escape-to-close, mobile-friendly Quick Add, and clearer status messages make everyday planning easier.</p>
-                    </div>
-                </div>
-                <div class="flex gap-3 p-3 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200/70 dark:border-brand-700">
-                    <span class="text-2xl shrink-0">📊</span>
-                    <div>
-                        <div class="font-bold text-zinc-900 dark:text-white text-sm">7-Day Workload Radar & GPA Simulator</div>
-                        <p class="text-zinc-600 dark:text-zinc-300 mt-0.5 leading-relaxed">Visualize daily cognitive load to prevent crunch weeks and test "What-If" hypothetical scores on upcoming exams.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="p-4 bg-zinc-50 dark:bg-brand-900/80 border-t border-zinc-200/70 dark:border-brand-700 flex justify-end">
-                <button type="button" onclick="closeWhatsNewModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-md">
-                    Explore New Features 🚀
-                </button>
-            </div>
-        </div>
+            <footer class="flex shrink-0 justify-end border-t border-zinc-200 bg-zinc-50 p-4 dark:border-brand-700 dark:bg-brand-900">
+                <button type="button" data-modal-close onclick="closeWhatsNewModal()" class="min-h-[44px] w-full rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-brand-900">Close</button>
+            </footer>
+        </section>
     `;
     document.body.appendChild(div);
     div.addEventListener('click', (event) => {
@@ -274,29 +306,26 @@ export function ensureImporterBetaModalExists() {
     if (typeof document === 'undefined' || document.getElementById('importerBetaModal')) return;
     const div = document.createElement('div');
     div.id = 'importerBetaModal';
-    div.className = 'fixed inset-0 z-[65] flex items-center justify-center bg-zinc-900/70 backdrop-blur-sm hidden p-4';
+    div.className = 'fixed inset-0 z-[65] hidden flex items-start justify-center overflow-y-auto bg-zinc-900/70 px-3 py-3 sm:items-center sm:p-4';
     div.setAttribute('aria-hidden', 'true');
     div.innerHTML = `
-        <div role="dialog" aria-modal="true" aria-labelledby="importerBetaTitle" class="w-full max-w-lg overflow-hidden rounded-2xl border border-violet-200 bg-white shadow-2xl dark:border-violet-900/60 dark:bg-brand-800">
-            <div class="flex items-start justify-between border-b border-violet-100 bg-gradient-to-r from-violet-500/15 via-indigo-500/10 to-transparent p-6 dark:border-brand-700">
-                <div class="flex items-start gap-3">
-                    <span class="text-3xl">🧪</span>
-                    <div>
-                        <p class="text-xs font-black uppercase tracking-wider text-violet-700 dark:text-violet-300">Beta invitation</p>
-                        <h3 id="importerBetaTitle" class="mt-1 text-xl font-black text-zinc-900 dark:text-white">Import coursework from WGU or Maestro</h3>
-                    </div>
+        <section role="dialog" aria-modal="true" aria-labelledby="importerBetaTitle" tabindex="-1" class="my-auto max-h-[calc(100vh-1.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-brand-600 dark:bg-brand-800">
+            <header class="flex items-start justify-between gap-3 border-b border-zinc-200 bg-zinc-50 p-4 dark:border-brand-700 dark:bg-brand-900 sm:p-6">
+                <div>
+                    <p class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Browser extension beta</p>
+                    <h2 id="importerBetaTitle" class="mt-1 text-xl font-bold text-zinc-900 dark:text-white">Import coursework from WGU or Maestro</h2>
                 </div>
-                <button type="button" data-modal-close aria-label="Close importer beta announcement" onclick="closeImporterBetaModal()" class="text-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-white">✕</button>
-            </div>
+                <button type="button" data-modal-close aria-label="Close importer beta announcement" onclick="closeImporterBetaModal()" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-zinc-600 hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-zinc-300 dark:hover:bg-brand-700">✕</button>
+            </header>
             <div class="space-y-4 p-6 text-sm text-zinc-600 dark:text-zinc-300">
                 <p>Try the Chrome beta to bring in pacing guides, weekly units, lessons, syllabus details, and course dates from the school page you already have open.</p>
                 <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">The importer previews everything before it reaches DueVinci. It does not open exams or activities automatically.</p>
                 <div class="flex flex-wrap items-center gap-3 pt-1">
-                    <a href="${COURSEWORK_IMPORTER_REPO}" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-violet-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-violet-700">Open importer beta →</a>
-                    <button type="button" onclick="closeImporterBetaModal()" class="rounded-xl border border-zinc-200 px-4 py-2.5 text-xs font-bold text-zinc-700 hover:bg-zinc-50 dark:border-brand-600 dark:text-zinc-200 dark:hover:bg-brand-700">Not now</button>
+                    <a href="${COURSEWORK_IMPORTER_REPO}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] items-center rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">Open importer beta</a>
+                    <button type="button" onclick="closeImporterBetaModal()" class="min-h-[44px] rounded-lg border border-zinc-300 px-4 py-2.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-brand-600 dark:text-zinc-200 dark:hover:bg-brand-700">Not now</button>
                 </div>
             </div>
-        </div>`;
+        </section>`;
     document.body.appendChild(div);
     div.addEventListener('click', (event) => {
         if (event.target === div) closeImporterBetaModal();
@@ -309,7 +338,7 @@ export function openImporterBetaModal() {
 }
 
 export function closeImporterBetaModal() {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(IMPORTER_BETA_DISMISSED_KEY, 'true');
+    try { localStorage.setItem(IMPORTER_BETA_DISMISSED_KEY, 'true'); } catch { /* The modal still closes when storage is unavailable. */ }
     hideTourModal(document.getElementById('importerBetaModal'));
 }
 
@@ -364,15 +393,13 @@ export function openWhatsNewModal() {
 }
 
 export function closeWhatsNewModal() {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(WHATS_NEW_SEEN_KEY, WHATS_NEW_SEEN_VALUE);
+    try { localStorage.setItem(WHATS_NEW_SEEN_KEY, WHATS_NEW_SEEN_VALUE); } catch { /* The modal still closes when storage is unavailable. */ }
     const m = document.getElementById('whatsNewModal');
     hideTourModal(m);
 }
 
 export function checkWhatsNewOnLaunch() {
-    if (typeof localStorage !== 'undefined' && localStorage.getItem(WHATS_NEW_SEEN_KEY) !== WHATS_NEW_SEEN_VALUE) {
-        setTimeout(openWhatsNewModal, 900);
-    }
+    showDashboardStartupNotice(typeof window !== 'undefined' ? window.currentUser : null);
 }
 
 // Bind to window for HTML inline handlers

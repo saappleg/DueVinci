@@ -1,3 +1,23 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer components {
+    @media (max-height: 520px) {
+        .onboarding-setup-dialog > header {
+            padding-block: 0.75rem;
+        }
+
+        .onboarding-setup-dialog > .onboarding-setup-steps {
+            padding-block: 0.5rem;
+        }
+
+        .onboarding-setup-dialog .onboarding-setup-steps li {
+            padding-block: 0.5rem;
+        }
+
+        .onboarding-setup-dialog > .onboarding-setup-footer {
+            padding-block: 0.75rem;
+        }
+    }
+}

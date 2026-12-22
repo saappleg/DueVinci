@@ -33,6 +33,7 @@ supabase functions deploy calendar-integrations --project-ref kinsxkeerxguqkyzrj
 supabase functions deploy calendar-oauth-callback --no-verify-jwt --project-ref kinsxkeerxguqkyzrjfm
 supabase functions deploy canvas-auto-sync-settings --project-ref kinsxkeerxguqkyzrjfm
 supabase functions deploy canvas-scheduled-sync --no-verify-jwt --project-ref kinsxkeerxguqkyzrjfm
+supabase functions deploy send-due-reminders --no-verify-jwt --project-ref kinsxkeerxguqkyzrjfm
 supabase functions deploy canvas-disconnect --project-ref kinsxkeerxguqkyzrjfm
 supabase functions deploy brightspace-calendar --project-ref kinsxkeerxguqkyzrjfm
 # Stripe does not send a Supabase JWT; stripe-webhook verifies Stripe's signed
@@ -138,6 +139,18 @@ and course-only term rollover. A conversion is user initiated and leaves the
 original calendar event in place. Rollover copies course setup into the new term,
 not assignments or lesson progress; the original term is unchanged. Apply the
 migration before deploying the matching frontend.
+
+The `20261221000100_timezone_aware_reminders.sql` migration adds an account-level
+reminder time and IANA time zone, and schedules `send-due-reminders` once per
+minute so opted-in accounts receive assignment and active calendar-event push
+reminders near their chosen local time. When a signed-in profile has no saved
+schedule, the app initializes it to 09:00 in the device's current IANA time zone;
+users can change both values in Settings. Background delivery skips profiles
+until a valid schedule is saved. Before enabling delivery, set the
+project URL and a strong `duevinci_reminder_cron_secret` in Supabase Vault, and
+set the matching `REMINDER_CRON_SECRET`, `VAPID_SUBJECT`, `VAPID_PUBLIC_KEY`, and
+`VAPID_PRIVATE_KEY` Edge Function secrets. The same VAPID pair must be used in
+each environment. The job remains dormant while the URL or cron secret is absent.
 
 `CANVAS_TOKEN_ENCRYPTION_KEY` is a separate 32-byte, base64-encoded Edge Function secret used to encrypt Canvas tokens, Brightspace feed links, calendar access/refresh tokens, and short-lived OAuth PKCE verifiers with AES-GCM before storage. Dev and Production must use different keys; never place either key in browser code or source control.
 

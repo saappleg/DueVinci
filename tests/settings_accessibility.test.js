@@ -8,8 +8,11 @@ const settingsSources = [
 ].map(([name, url]) => [name, readFileSync(fileURLToPath(url), 'utf8')]);
 
 describe('Settings modal markup', () => {
-    it.each(settingsSources)('%s associates the visible Profile photo label with its file input', (_name, source) => {
-        expect(source).toContain('<label for="profileAvatarInput" class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-2">Profile photo</label>');
+    it.each(settingsSources)('%s names the profile photo input and gives its visible trigger a focus indicator', (_name, source) => {
+        expect(source).toContain('id="profileAvatarHelp"');
+        expect(source).toContain('for="profileAvatarInput"');
+        expect(source).toContain('focus-within:ring-2');
+        expect(source).toContain('id="profileAvatarInput" type="file"');
     });
 
     it.each(settingsSources)('%s keeps the profile pane scrollable and connects form labels', (_name, source) => {

@@ -54,8 +54,8 @@ export function calculateDaysRemaining(dueDateStr, baseDate = new Date()) {
 export function getWorkloadIntensity(dayTasks = 0, hasExam = false) {
     if (hasExam) {
         return {
-            intensityClass: 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border-rose-300 dark:border-rose-700 animate-pulse',
-            statusLabel: `🔥 Exam · ${dayTasks} due item${dayTasks === 1 ? '' : 's'}`
+            intensityClass: 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border-rose-300 dark:border-rose-700',
+            statusLabel: `Exam · ${dayTasks} due item${dayTasks === 1 ? '' : 's'}`
         };
     }
     if (dayTasks >= 4) {
@@ -199,10 +199,10 @@ export async function renderAcademicsDashboardWidget(containerId) {
                     timeText = `Overdue (${Math.abs(diffDays)}d ago)`;
                     badgeColor = 'text-red-600 font-extrabold';
                 } else if (diffDays === 0) {
-                    timeText = `🔥 Due Today!`;
-                    badgeColor = 'text-rose-600 font-extrabold animate-pulse';
+                    timeText = 'Due Today!';
+                    badgeColor = 'text-rose-600 font-extrabold';
                 } else if (diffDays === 1) {
-                    timeText = `⚡ Tomorrow (1d)`;
+                    timeText = 'Tomorrow (1d)';
                     badgeColor = 'text-amber-500 font-bold';
                 } else {
                     timeText = `in ${diffDays} Days`;
@@ -211,16 +211,16 @@ export async function renderAcademicsDashboardWidget(containerId) {
                 const safeTitle = escapeHtml(cleanTitle);
                 return `
                     <div class="text-xs font-bold text-zinc-800 dark:text-zinc-200 flex items-center justify-between gap-1 py-0.5 truncate" title="${safeTitle}">
-                        <span class="truncate">🎯 ${safeTitle}</span>
+                        <span class="truncate">${safeTitle}</span>
                         <span class="shrink-0 text-[11px] ${badgeColor}">${timeText}</span>
                     </div>
                 `;
             }).join('');
         } else {
-            examCountdownsHtml = `<p class="text-xs text-zinc-400 py-1">No active exams or finals pending. 🎉</p>`;
+            examCountdownsHtml = `<p class="text-xs text-zinc-400 py-1">No active exams or finals pending.</p>`;
         }
     } else {
-        examCountdownsHtml = `<p class="text-xs text-zinc-400 py-1">No active exams or finals pending. 🎉</p>`;
+        examCountdownsHtml = `<p class="text-xs text-zinc-400 py-1">No active exams or finals pending.</p>`;
     }
 
     let streakDays = 0;
@@ -242,7 +242,7 @@ export async function renderAcademicsDashboardWidget(containerId) {
             const displayDate = `${d.getMonth() + 1}/${d.getDate()}`;
             const intensity = radarDay.intensity;
             return `
-                <div class="flex-1 min-w-[70px] p-2 rounded-lg border text-center ${intensity.intensityClass} transition hover:scale-105">
+                <div class="flex-1 min-w-[70px] p-2 rounded-lg border text-center ${intensity.intensityClass} transition-colors duration-150">
                     <div class="text-[10px] font-bold uppercase tracking-wider opacity-75">${dayName}</div>
                     <div class="text-xs font-black my-0.5">${displayDate}</div>
                     <div class="text-[10px] font-bold truncate">${intensity.statusLabel}</div>
@@ -252,12 +252,10 @@ export async function renderAcademicsDashboardWidget(containerId) {
         workloadHtml = `
             <div class="mt-4 pt-4 border-t border-zinc-200 dark:border-brand-700">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-bold text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
-                        <span>📊</span> 7-Day Assignment Due Dates
-                    </span>
+                    <span class="text-xs font-bold text-zinc-500 dark:text-zinc-400">7-Day Assignment Due Dates</span>
                     <span class="text-[11px] text-zinc-400">Green = 0 • Indigo = 1 • Amber = 2–3 • Red = 4+ or exam</span>
                 </div>
-                <p class="mb-2 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">This shows actual incomplete items due on each date, including configured rest days. Rest days affect scheduled work in Smart Study Plan; they do not move deadlines.</p>
+                <p class="mb-2 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">Counts include incomplete coursework due on rest days. Rest days adjust study time, not deadlines.</p>
                 <div class="flex gap-2 overflow-x-auto pb-1">
                     ${days.join('')}
                 </div>
@@ -274,11 +272,11 @@ export async function renderAcademicsDashboardWidget(containerId) {
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="p-3 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200/80 dark:border-brand-700">
                 <h4 class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1">Study Streak</h4>
-                <p class="text-2xl font-extrabold text-emerald-500">🔥 ${streakDays} Day${streakDays === 1 ? '' : 's'}</p>
+                <p class="text-2xl font-extrabold text-emerald-800 dark:text-emerald-300">${streakDays} Day${streakDays === 1 ? '' : 's'}</p>
             </div>
             <div class="p-3 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200/80 dark:border-brand-700">
                 <h4 class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1">Tasks Completed</h4>
-                <p id="tasksCompletedCount" class="text-2xl font-extrabold text-amber-500">${completedCount} / ${totalCount}</p>
+                <p id="tasksCompletedCount" class="text-2xl font-extrabold text-amber-800 dark:text-amber-300">${completedCount} / ${totalCount}</p>
             </div>
             <div class="p-3 bg-zinc-50 dark:bg-brand-900 rounded-xl border border-zinc-200/80 dark:border-brand-700">
                 <h4 class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1">Exams & Finals Countdown</h4>
@@ -337,7 +335,7 @@ export function renderResourceLinksSection(courseId, containerId) {
         { title: 'Official Documentation', url: 'https://developer.mozilla.org' }
     ];
 
-    let html = `<div class="space-y-3 mt-4 pt-4 border-t border-zinc-200 dark:border-brand-700"><h3 class="text-sm font-bold text-zinc-800 dark:text-zinc-300">🔗 Resource & Note Links</h3><div class="space-y-2">`;
+    let html = `<div class="space-y-3 mt-4 pt-4 border-t border-zinc-200 dark:border-brand-700"><h3 class="text-sm font-bold text-zinc-800 dark:text-zinc-300">Resource & Note Links</h3><div class="space-y-2">`;
     savedLinks.forEach((link, idx) => {
         const safeUrl = getSafeExternalUrl(link.url);
         const label = escapeHtml(link.title);
