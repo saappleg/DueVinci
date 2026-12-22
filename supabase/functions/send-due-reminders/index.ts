@@ -1,5 +1,5 @@
 import webpush from 'npm:web-push@3.6.7'
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createAdminClient } from 'npm:@supabase/server@1.10.0/core'
 import { constantTimeSecretMatches } from '../_shared/calendar_oauth.ts'
 
 const PAGE_SIZE = 500
@@ -105,16 +105,22 @@ function reminderDateInWindow(now: Date, timezone: string, targetMinute: number)
     return new Date(scheduleDayOrdinal * 86_400_000).toISOString().slice(0, 10)
   }
 
-  // If the selected time falls inside a daylight-saving jump, deliver at the
-  // first valid local minute after the skipped interval.
-  const previous = localDateAndMinute(new Date(now.getTime() - 60_000), timezone)
-  const previousOrdinal = previous ? dateOrdinal(previous.date) : null
-  if (previous && previousOrdinal !== null) {
-    const previousWallMinute = previousOrdinal * 1440 + previous.minute
-    const targetWallMinute = todayOrdinal * 1440 + targetMinute
-    if (currentWallMinute - previousWallMinute > 1
-      && targetWallMinute > previousWallMinute
-      && targetWallMinute < currentWallMinute) return local.date
+  // A selected time can fall inside a daylight-saving jump. Allow the same
+  // short retry window after the first valid local minute if a cron tick fails.
+  for (let minutesAgo = 0; minutesAgo <= REMINDER_GRACE_MINUTES; minutesAgo += 1) {
+    const gapEndTime = new Date(now.getTime() - minutesAgo * 60_000)
+    const afterGap = localDateAndMinute(gapEndTime, timezone)
+    const beforeGap = localDateAndMinute(new Date(gapEndTime.getTime() - 60_000), timezone)
+    const afterOrdinal = afterGap ? dateOrdinal(afterGap.date) : null
+    const beforeOrdinal = beforeGap ? dateOrdinal(beforeGap.date) : null
+    if (!afterGap || !beforeGap || afterOrdinal === null || beforeOrdinal === null) continue
+
+    const beforeWallMinute = beforeOrdinal * 1440 + beforeGap.minute
+    const afterWallMinute = afterOrdinal * 1440 + afterGap.minute
+    const targetWallMinute = afterOrdinal * 1440 + targetMinute
+    if (afterWallMinute - beforeWallMinute > 1
+      && targetWallMinute > beforeWallMinute
+      && targetWallMinute < afterWallMinute) return afterGap.date
   }
   return null
 }
@@ -126,6 +132,8 @@ function daysUntil(date: unknown, today: string): number | null {
 }
 
 function dueLabel(days: number): string {
+  if (days === -1) return 'Due yesterday'
+  if (days < -1) return 'Past due'
   if (days === 0) return 'Due today'
   if (days === 1) return 'Due tomorrow'
   return `Due in ${days} days`
@@ -138,15 +146,19 @@ Deno.serve(async (req) => {
   if (!await constantTimeSecretMatches(suppliedSecret, cronSecret)) return json({ error: 'Unauthorized' }, 401)
 
   const url = Deno.env.get('SUPABASE_URL')
-  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
   const vapidSubject = Deno.env.get('VAPID_SUBJECT')
   const vapidPublicKey = Deno.env.get('VAPID_PUBLIC_KEY')
   const vapidPrivateKey = Deno.env.get('VAPID_PRIVATE_KEY')
-  if (!url || !serviceRoleKey || !vapidSubject || !vapidPublicKey || !vapidPrivateKey) {
+  if (!url || !vapidSubject || !vapidPublicKey || !vapidPrivateKey) {
     return json({ error: 'Reminder delivery is not configured.' }, 503)
   }
 
-  const admin = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } })
+  let admin: ReturnType<typeof createAdminClient>
+  try {
+    admin = createAdminClient()
+  } catch {
+    return json({ error: 'Reminder delivery is not configured.' }, 503)
+  }
   async function sendForSubscription(
     subscription: Row,
     reminderKey: string,
@@ -252,6 +264,8 @@ Deno.serve(async (req) => {
       const timezone = stringValue(profile.reminder_timezone)
       const targetMinute = reminderTime(profile.reminder_time)
       if (!userId || !timezone || targetMinute === null) continue
+      const deliveryTime = localDateAndMinute(now, timezone)
+      if (!deliveryTime) continue
       const reminderDate = reminderDateInWindow(now, timezone, targetMinute)
       if (!reminderDate) continue
       const offsets = normalizeOffsets(profile.reminder_offsets)
@@ -302,12 +316,13 @@ Deno.serve(async (req) => {
         for (const assignment of assignments) {
           const date = stringValue(assignment.due_date).slice(0, 10)
           const days = daysUntil(date, reminderDate)
+          const deliveryDays = daysUntil(date, deliveryTime.date)
           const id = stringValue(assignment.id)
           if (!id || days === null || days < 0 || !offsets.includes(days)) continue
           reminders.push({
             key: `${id}:${date}:${days}`,
             tag: `assignment:${id}:${date}:${days}`,
-            label: dueLabel(days),
+            label: dueLabel(deliveryDays ?? days),
             title: stringValue(assignment.title, 'Untitled coursework'),
             detail: courseNames.get(stringValue(assignment.course_id)) || 'Coursework',
           })
@@ -317,12 +332,13 @@ Deno.serve(async (req) => {
           if (event.is_active === false) continue
           const date = stringValue(event.event_date).slice(0, 10)
           const days = daysUntil(date, reminderDate)
+          const deliveryDays = daysUntil(date, deliveryTime.date)
           const id = stringValue(event.id)
           if (!id || days === null || days < 0 || !offsets.includes(days)) continue
           reminders.push({
             key: `event:${id}:${date}:${days}`,
             tag: `event:${id}:${date}:${days}`,
-            label: dueLabel(days),
+            label: dueLabel(deliveryDays ?? days),
             title: stringValue(event.title, 'Untitled event'),
             detail: 'Calendar',
           })

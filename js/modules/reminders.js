@@ -9,7 +9,7 @@ const SCHEDULE_PREFIX = 'duevinci_reminder_schedule:';
 const NOTIFIED_PREFIX = 'duevinci_reminders_notified:';
 const DEFAULT_REMINDER_TIME = '09:00';
 const DEFAULT_REMINDER_OFFSETS = [0, 1, 3];
-export const VAPID_PUBLIC_KEY = 'BILOB6qV0YeHq3UWchV7RvZC9yUOTtc8DKq4miAsE5ZLy3zsT1Sy2cdk5xEPhQZoMst6SKA9_NdyoBShpJ-F28o';
+export const VAPID_PUBLIC_KEY = 'BLNDAYOOEXmho4IDgYK7Xo03Xw2iQTm6XCrP3yIcJy1FrWVotNdwNFvKr1tjD3-wQLkAx7aVksi1f3FEsaURo_s';
 let reminderTimer = null;
 let activeReminderUserId = null;
 let activeSchedule = null;
@@ -203,13 +203,33 @@ function urlBase64ToUint8Array(value) {
     return Uint8Array.from(binary, (character) => character.charCodeAt(0));
 }
 
+function subscriptionUsesVapidKey(subscription, expectedKey) {
+    const configuredKey = subscription.options?.applicationServerKey;
+    if (!configuredKey) return false;
+    const actualKey = new Uint8Array(configuredKey);
+    return actualKey.length === expectedKey.length && actualKey.every((byte, index) => byte === expectedKey[index]);
+}
+
 export async function subscribeToPushNotifications(user = window.currentUser) {
     const permission = await requestReminderPermission();
     if (!permission.granted) return permission;
     if (!user?.id || !navigator.serviceWorker || !window.PushManager) return { granted: false, message: 'Push notifications are not supported by this browser.' };
     const registration = await navigator.serviceWorker.ready;
-    const subscription = await registration.pushManager.getSubscription()
-        || await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) });
+    const applicationServerKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
+    let subscription = await registration.pushManager.getSubscription();
+    if (subscription && !subscriptionUsesVapidKey(subscription, applicationServerKey)) {
+        const previousEndpoint = subscription.endpoint;
+        if (!await subscription.unsubscribe()) {
+            return { granted: false, message: 'This device could not update its reminder subscription. Try again.' };
+        }
+        const { error: removalError } = await supabaseClient.from('push_subscriptions')
+            .delete()
+            .eq('user_id', user.id)
+            .eq('endpoint', previousEndpoint);
+        if (removalError) throw removalError;
+        subscription = null;
+    }
+    subscription ||= await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
     const json = subscription.toJSON();
     const { error } = await supabaseClient.from('push_subscriptions').upsert({
         user_id: user.id, endpoint: subscription.endpoint, p256dh: json.keys?.p256dh, auth: json.keys?.auth, updated_at: new Date().toISOString(),

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { collectReminderItems, daysUntilReminder, isReminderTimeReached, isValidReminderTimezone } from '../js/modules/reminders.js';
+import { collectReminderItems, daysUntilReminder, isReminderTimeReached, isValidReminderTimezone, subscribeToPushNotifications } from '../js/modules/reminders.js';
+import { supabaseClient } from '../js/modules/config.js';
 
 describe('Due-date reminders', () => {
     const now = new Date(2026, 7, 24, 10, 0, 0);
@@ -43,16 +44,16 @@ describe('Due-date reminders', () => {
 });
 
 const push = vi.hoisted(() => ({ setVapidDetails: vi.fn(), sendNotification: vi.fn() }));
-const createClient = vi.hoisted(() => vi.fn());
+const createAdminClient = vi.hoisted(() => vi.fn());
 vi.mock('npm:web-push@3.6.7', () => ({ default: push }));
-vi.mock('https://esm.sh/@supabase/supabase-js@2', () => ({ createClient }));
+vi.mock('npm:@supabase/server@1.10.0/core', () => ({ createAdminClient }));
 
 describe('Reminder delivery claims', () => {
     afterEach(() => {
         vi.unstubAllGlobals();
         vi.useRealTimers();
         push.sendNotification.mockReset();
-        createClient.mockReset();
+        createAdminClient.mockReset();
     });
 
     async function startReminderServer({ now, profiles, subscriptions = [], assignments = [], events = [], courses = [], initialClaims = new Map() }) {
@@ -64,14 +65,14 @@ describe('Reminder delivery claims', () => {
             env: { get: (name) => ({
                 REMINDER_CRON_SECRET: 'test',
                 SUPABASE_URL: 'https://example.test',
-                SUPABASE_SERVICE_ROLE_KEY: 'service-role',
+                SUPABASE_SECRET_KEYS: JSON.stringify({ default: 'server-secret' }),
                 VAPID_SUBJECT: 'mailto:test@example.test',
                 VAPID_PUBLIC_KEY: 'public',
                 VAPID_PRIVATE_KEY: 'private',
             })[name] || null },
             serve: (handler) => { handle = handler; },
         });
-        createClient.mockReturnValue({
+        createAdminClient.mockReturnValue({
             from(table) {
                 const filters = {};
                 let operation = 'select';
@@ -180,6 +181,59 @@ describe('Reminder delivery claims', () => {
         expect(push.sendNotification).toHaveBeenCalledWith(expect.anything(), expect.stringContaining('"tag":"assignment:essay:2026-03-08:0"'), expect.anything());
     });
 
+    it('retries a skipped spring-forward reminder within the delivery grace window', async () => {
+        const { handle } = await startReminderServer({
+            now: new Date('2026-03-08T07:04:00.000Z'),
+            profiles: [{ user_id: 'one', reminders_enabled: true, reminder_offsets: [0], reminder_time: '02:30', reminder_timezone: 'America/New_York' }],
+            subscriptions: [{ id: 'phone', endpoint: 'https://push.example/phone', p256dh: 'key', auth: 'auth' }],
+            assignments: [{ id: 'essay', title: 'Essay', due_date: '2026-03-08' }],
+        });
+        push.sendNotification.mockResolvedValue(undefined);
+
+        const response = await handle(new Request('https://example.test', { method: 'POST', headers: { 'x-reminder-cron-secret': 'test' } }));
+
+        expect(response.status).toBe(200);
+        expect(await response.json()).toMatchObject({ sent: 1, failed: 0, skipped: 0 });
+    });
+
+    it('does not retry a skipped spring-forward reminder after the delivery grace window', async () => {
+        const { handle } = await startReminderServer({
+            now: new Date('2026-03-08T07:06:00.000Z'),
+            profiles: [{ user_id: 'one', reminders_enabled: true, reminder_offsets: [0], reminder_time: '02:30', reminder_timezone: 'America/New_York' }],
+            subscriptions: [{ id: 'phone', endpoint: 'https://push.example/phone', p256dh: 'key', auth: 'auth' }],
+            assignments: [{ id: 'essay', title: 'Essay', due_date: '2026-03-08' }],
+        });
+
+        const response = await handle(new Request('https://example.test', { method: 'POST', headers: { 'x-reminder-cron-secret': 'test' } }));
+
+        expect(response.status).toBe(200);
+        expect(await response.json()).toMatchObject({ sent: 0, failed: 0, skipped: 0 });
+        expect(push.sendNotification).not.toHaveBeenCalled();
+    });
+
+    it('uses the delivery date for labels after a delayed send across midnight', async () => {
+        const { handle } = await startReminderServer({
+            now: new Date('2026-03-06T00:01:00.000Z'),
+            profiles: [{ user_id: 'one', reminders_enabled: true, reminder_offsets: [0, 1], reminder_time: '23:59', reminder_timezone: 'UTC' }],
+            subscriptions: [{ id: 'phone', endpoint: 'https://push.example/phone', p256dh: 'key', auth: 'auth' }],
+            assignments: [
+                { id: 'yesterday', title: 'Late submission', due_date: '2026-03-05' },
+                { id: 'today', title: 'Reading', due_date: '2026-03-06' },
+            ],
+        });
+        push.sendNotification.mockResolvedValue(undefined);
+
+        const response = await handle(new Request('https://example.test', { method: 'POST', headers: { 'x-reminder-cron-secret': 'test' } }));
+        const payloads = push.sendNotification.mock.calls.map(([, payload]) => JSON.parse(payload));
+
+        expect(response.status).toBe(200);
+        expect(payloads.map(({ title }) => title)).toEqual(['DueVinci: Due yesterday', 'DueVinci: Due today']);
+        expect(payloads.map(({ tag }) => tag)).toEqual([
+            'assignment:yesterday:2026-03-05:0',
+            'assignment:today:2026-03-06:1',
+        ]);
+    });
+
     it('reclaims an expired delivery lease without changing the legacy delivery key', async () => {
         const today = '2026-03-05';
         const { handle, claims } = await startReminderServer({
@@ -204,8 +258,57 @@ describe('Reminder delivery claims', () => {
 
         const getResponse = await handle(new Request('https://example.test'));
         const unauthorized = await handle(new Request('https://example.test', { method: 'POST', headers: { 'x-reminder-cron-secret': 'wrong' } }));
+        const authorized = await handle(new Request('https://example.test', { method: 'POST', headers: { 'x-reminder-cron-secret': 'test' } }));
 
         expect(getResponse.status).toBe(405);
         expect(unauthorized.status).toBe(401);
+        expect(authorized.status).toBe(200);
+        expect(createAdminClient).toHaveBeenCalledOnce();
+    });
+});
+
+describe('Push subscription key rotation', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        vi.restoreAllMocks();
+    });
+
+    it('replaces a subscription that uses the previous VAPID key and removes its stored endpoint', async () => {
+        const oldSubscription = {
+            endpoint: 'https://push.example/old-device',
+            options: { applicationServerKey: new Uint8Array(65).fill(1).buffer },
+            unsubscribe: vi.fn().mockResolvedValue(true),
+        };
+        const replacement = {
+            endpoint: 'https://push.example/new-device',
+            toJSON: () => ({ keys: { p256dh: 'new-key', auth: 'new-auth' } }),
+        };
+        const pushManager = {
+            getSubscription: vi.fn().mockResolvedValue(oldSubscription),
+            subscribe: vi.fn().mockResolvedValue(replacement),
+        };
+        const query = {
+            delete: vi.fn().mockReturnThis(),
+            eq: vi.fn().mockReturnThis(),
+            then: (resolve) => resolve({ error: null }),
+            upsert: vi.fn().mockResolvedValue({ error: null }),
+        };
+        const from = vi.spyOn(supabaseClient, 'from').mockReturnValue(query);
+        vi.stubGlobal('Notification', { permission: 'granted' });
+        vi.stubGlobal('navigator', { serviceWorker: { ready: Promise.resolve({ pushManager }) } });
+        vi.stubGlobal('window', { PushManager: {}, currentUser: { id: 'user-1' } });
+
+        const result = await subscribeToPushNotifications({ id: 'user-1' });
+
+        expect(result).toMatchObject({ granted: true });
+        expect(oldSubscription.unsubscribe).toHaveBeenCalledOnce();
+        expect(query.eq).toHaveBeenNthCalledWith(1, 'user_id', 'user-1');
+        expect(query.eq).toHaveBeenNthCalledWith(2, 'endpoint', 'https://push.example/old-device');
+        expect(pushManager.subscribe).toHaveBeenCalledWith({
+            userVisibleOnly: true,
+            applicationServerKey: expect.any(Uint8Array),
+        });
+        expect(from).toHaveBeenCalledTimes(2);
+        expect(query.upsert).toHaveBeenCalledWith(expect.objectContaining({ endpoint: 'https://push.example/new-device', user_id: 'user-1' }), { onConflict: 'endpoint' });
     });
 });

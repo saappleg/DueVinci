@@ -1,4 +1,5 @@
-import { adminClient, corsHeaders, hasFeature, isSubscriptionActive, json } from '../_shared/canvas.ts'
+import { createAdminClient } from 'npm:@supabase/server@1.10.0/core'
+import { corsHeaders, hasFeature, isSubscriptionActive, json } from '../_shared/canvas.ts'
 import { constantTimeSecretMatches } from '../_shared/calendar_oauth.ts'
 import { runScheduledCanvasSync, type ScheduledCanvasConnection } from '../_shared/canvas_scheduled_sync.ts'
 
@@ -34,7 +35,13 @@ Deno.serve(async (req) => {
   const actualSecret = req.headers.get('x-duevinci-cron-secret') || ''
   if (!await constantTimeSecretMatches(actualSecret, expectedSecret)) return json({ error: 'Unauthorized scheduler request.' }, 401)
 
-  const admin = adminClient()
+  let admin: ReturnType<typeof createAdminClient>
+  try {
+    admin = createAdminClient()
+  } catch {
+    console.error('Canvas scheduled refresh is not configured.')
+    return json({ error: 'Scheduled Canvas refresh could not start.' }, 503)
+  }
   const now = new Date().toISOString()
   const cutoff = new Date(Date.now() - MINIMUM_SYNC_INTERVAL_MS).toISOString()
   const { data: connections, error } = await admin.from('canvas_connections')
