@@ -1,4 +1,4 @@
-import { request } from './release-smoke-http.mjs';
+import { deleteSmokePlannerCourse, request } from './release-smoke-http.mjs';
 
 /*
  * Main release smoke test.
@@ -44,6 +44,7 @@ async function verifyAuthenticatedFlows() {
   const headers = { apikey: anonKey, Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json', Prefer: 'return=representation' };
   const code = `SMOKE-${Date.now()}`;
   let courseId;
+  let flowError;
   try {
     const inserted = await request(`${supabaseUrl}/rest/v1/courses`, {
       method: 'POST', headers, body: JSON.stringify({ user_id: session.user.id, emoji: '🧪', code, color: '#4f46e5' }),
@@ -62,10 +63,19 @@ async function verifyAuthenticatedFlows() {
     } else {
       console.log('✓ Support ticket check intentionally skipped for recurring monitoring');
     }
+  } catch (error) {
+    flowError = error;
+    throw error;
   } finally {
-    if (courseId) {
-      await fetch(`${supabaseUrl}/rest/v1/courses?id=eq.${encodeURIComponent(courseId)}`, { method: 'DELETE', headers });
-      console.log('✓ Smoke-test planner record removed');
+    if (courseId !== undefined && courseId !== null && String(courseId)) {
+      try {
+        await deleteSmokePlannerCourse(supabaseUrl, courseId, headers);
+        console.log('✓ Smoke-test planner record removal confirmed');
+      } catch (cleanupError) {
+        if (!flowError) throw cleanupError;
+        const message = cleanupError instanceof Error ? cleanupError.message : 'Unknown cleanup error.';
+        console.error(`Smoke-test planner cleanup also failed: ${message}`);
+      }
     }
   }
 }

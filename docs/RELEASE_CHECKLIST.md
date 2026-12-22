@@ -9,11 +9,11 @@
   secrets. When those secrets are absent, the script reports that authenticated
   checks were skipped; a public-assets pass does not prove sign-in works.
 - The configured deployment and scheduled monitor sign in, create a temporary
-  course, and attempt its deletion. Cleanup currently does not assert the DELETE
-  response, so confirm the disposable account's rows if cleanup matters to the
-  release. Both workflows set `DUEVINCI_SMOKE_SKIP_SUPPORT=true`; support
-  submission is intentionally skipped. Test support delivery separately only
-  when a test submission has been approved.
+  course, and verify the DELETE response includes that course ID. If the smoke
+  check fails after creation, check the disposable account for the test row.
+  Both workflows set `DUEVINCI_SMOKE_SKIP_SUPPORT=true`; support submission is
+  intentionally skipped. Test support delivery separately only when a test
+  submission has been approved.
 - The HTTP smoke test does not click through signed-in Settings. Check the
   Dashboard's static dialog and a nested route's generated dialog: Profile,
   Appearance, Study & Reminders, Cloud & Backup, Privacy & AI, and Subscription.

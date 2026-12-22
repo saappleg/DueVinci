@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { request } from '../scripts/release-smoke-http.mjs';
+import { deleteSmokePlannerCourse, request } from '../scripts/release-smoke-http.mjs';
 
 const response = (status, body) => new Response(body, { status });
 
@@ -30,5 +30,24 @@ describe('release smoke HTTP requests', () => {
         await expect(request('https://supabase.example/rest/v1/courses', {}, fetchImpl, vi.fn().mockResolvedValue(undefined)))
             .rejects.toThrow('JWT issued at future');
         expect(fetchImpl).toHaveBeenCalledTimes(3);
+    });
+
+    it('confirms planner cleanup from the deleted course representation', async () => {
+        const requestImpl = vi.fn().mockResolvedValue({ body: '[{"id":"course-123"}]' });
+        const headers = { Authorization: 'Bearer smoke-token' };
+
+        await expect(deleteSmokePlannerCourse('https://supabase.example/', 'course-123', headers, requestImpl))
+            .resolves.toBe(true);
+        expect(requestImpl).toHaveBeenCalledWith(
+            'https://supabase.example/rest/v1/courses?id=eq.course-123',
+            { method: 'DELETE', headers: { ...headers, Prefer: 'return=representation' } },
+        );
+    });
+
+    it('fails cleanup when the delete response omits the smoke course', async () => {
+        const requestImpl = vi.fn().mockResolvedValue({ body: '[]' });
+
+        await expect(deleteSmokePlannerCourse('https://supabase.example', 'course-123', {}, requestImpl))
+            .rejects.toThrow('did not confirm deletion');
     });
 });

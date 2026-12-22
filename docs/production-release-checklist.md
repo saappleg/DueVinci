@@ -77,10 +77,10 @@ effect, confirm that the release fits its authorized exception first.
   controls changed by the release.
 - [ ] Verify errors never expose provider responses or API keys.
 - [ ] Record which checks were actually performed. The configured automated
-  smoke test covers public/PWA files, optional smoke-account sign-in, and a
-  planner write. Support submission is skipped; cleanup sends DELETE without
-  asserting its response. It does not exercise Settings, checkout, or real LMS
-  sync. See the [shared release checklist](RELEASE_CHECKLIST.md).
+  smoke test covers public/PWA files, optional smoke-account sign-in, a planner
+  write, and a checked cleanup response. Support submission is skipped. It does
+  not exercise Settings, checkout, or real LMS sync. See the
+  [shared release checklist](RELEASE_CHECKLIST.md).
 
 ## Operations handoff
 
