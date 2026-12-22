@@ -6,6 +6,10 @@ import { runScheduledCanvasSync, type ScheduledCanvasConnection } from '../_shar
 const MAX_ACCOUNTS_PER_RUN = 1
 const MINIMUM_SYNC_INTERVAL_MS = 55 * 60_000
 
+function createWorkerAdminClient() {
+  return createAdminClient()
+}
+
 function connectionFrom(value: unknown): ScheduledCanvasConnection | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
   const row = value as Record<string, unknown>
@@ -35,9 +39,9 @@ Deno.serve(async (req) => {
   const actualSecret = req.headers.get('x-duevinci-cron-secret') || ''
   if (!await constantTimeSecretMatches(actualSecret, expectedSecret)) return json({ error: 'Unauthorized scheduler request.' }, 401)
 
-  let admin: ReturnType<typeof createAdminClient>
+  let admin: ReturnType<typeof createWorkerAdminClient>
   try {
-    admin = createAdminClient()
+    admin = createWorkerAdminClient()
   } catch {
     console.error('Canvas scheduled refresh is not configured.')
     return json({ error: 'Scheduled Canvas refresh could not start.' }, 503)

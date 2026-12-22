@@ -19,6 +19,10 @@ function isRow(value: unknown): value is Row {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+function createWorkerAdminClient() {
+  return createAdminClient()
+}
+
 async function fetchAllRows(loadPage: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<Row[]> {
   const rows: Row[] = []
   for (let page = 0; page < MAX_PAGES; page += 1) {
@@ -153,9 +157,9 @@ Deno.serve(async (req) => {
     return json({ error: 'Reminder delivery is not configured.' }, 503)
   }
 
-  let admin: ReturnType<typeof createAdminClient>
+  let admin: ReturnType<typeof createWorkerAdminClient>
   try {
-    admin = createAdminClient()
+    admin = createWorkerAdminClient()
   } catch {
     return json({ error: 'Reminder delivery is not configured.' }, 503)
   }
