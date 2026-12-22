@@ -388,8 +388,9 @@ export function renderGradeControlInputs({ item, course, activeGrade, categories
     const savedGrade = item?.grade !== null && item?.grade !== undefined ? escapeHtml(item.grade) : '';
     const selectedCategory = getAssignmentCategoryId(item, categories);
     const categorySelect = `
-        <label class="sr-only">${courseCode} ${assignmentTitle} grade category
-            <select data-grade-category data-saved-category="${escapeHtml(selectedCategory)}" data-assignment-id="${assignmentId}" aria-label="${courseCode} ${assignmentTitle} grade category" onchange="updateAssignmentGradeCategory(this)" class="min-h-11 max-w-36 rounded-lg border border-zinc-300 bg-white px-2 text-xs text-zinc-700 dark:border-brand-600 dark:bg-brand-800 dark:text-zinc-200">${renderGradeCategoryOptions(categories, selectedCategory)}</select>
+        <label class="w-full min-w-0 sm:w-48">
+            <span class="sr-only">${courseCode} ${assignmentTitle} grade category</span>
+            <select data-grade-category data-saved-category="${escapeHtml(selectedCategory)}" data-assignment-id="${assignmentId}" aria-label="${courseCode} ${assignmentTitle} grade category" onchange="updateAssignmentGradeCategory(this)" class="min-h-11 w-full rounded-lg border border-zinc-300 bg-white px-2 text-xs text-zinc-700 dark:border-brand-600 dark:bg-brand-800 dark:text-zinc-200">${renderGradeCategoryOptions(categories, selectedCategory)}</select>
         </label>`;
     return `
         ${categorySelect}
@@ -581,11 +582,13 @@ export function calculateTargetScore(event) {
         resultElement.textContent = `Your current grades meet this target; 0% or higher on the next ${result.categoryName} item keeps you at or above it.`;
         return;
     }
+    // Round up to the grade input's tenth-percent step, allowing for floating-point noise.
+    const minimum = (Math.ceil(result.required * 10 - 1e-9) / 10).toFixed(1);
     if (result.status === 'unreachable') {
-        resultElement.textContent = `You would need ${result.required.toFixed(1)}% on the next ${result.categoryName} item, which is above 100%. This target is not reachable with one more item.`;
+        resultElement.textContent = `You would need ${minimum}% on the next ${result.categoryName} item, which is above 100%. This target is not reachable with one more item.`;
         return;
     }
-    resultElement.textContent = `You need at least ${result.required.toFixed(1)}% on the next ${result.categoryName} item to reach ${targetPercent.toFixed(1)}%.`;
+    resultElement.textContent = `You need at least ${minimum}% on the next ${result.categoryName} item to reach ${targetPercent.toFixed(1)}%.`;
 }
 
 export async function updateAssignmentGrade(assignId, gradeVal, input) {

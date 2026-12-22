@@ -1,3 +1,5 @@
+import { request } from './release-smoke-http.mjs';
+
 /*
  * Main release smoke test.
  *
@@ -15,13 +17,6 @@ const skipSupportTicket = process.env.DUEVINCI_SMOKE_SKIP_SUPPORT === 'true';
 
 const requiredFiles = ['/', '/index.html', '/about/', '/about/index.html', '/courses/', '/courses/index.html', '/grades/', '/calendar/', '/manifest.json', '/sw.js', '/js/app.js', '/assets/vendor/supabase-js.js'];
 const fail = (message) => { throw new Error(message); };
-
-async function request(url, options = {}) {
-  const response = await fetch(url, options);
-  const body = await response.text();
-  if (!response.ok) fail(`${options.method || 'GET'} ${url} returned ${response.status}: ${body.slice(0, 300)}`);
-  return { response, body };
-}
 
 async function verifyPublicRelease() {
   if (!baseUrl) fail('DUEVINCI_RELEASE_URL is required.');

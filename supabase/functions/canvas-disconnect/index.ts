@@ -8,5 +8,7 @@ Deno.serve(async (req) => {
     if (error) throw error
     await admin.from('profiles').update({ canvas_domain: null, updated_at: new Date().toISOString() }).eq('user_id', user.id)
     return json({ success: true })
-  } catch (error) { return json({ error: error.message }, 400) }
+  } catch (error) {
+    return json({ error: error instanceof Error ? error.message : 'Could not disconnect Canvas.' }, 400)
+  }
 })

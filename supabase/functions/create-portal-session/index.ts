@@ -39,5 +39,7 @@ serve(async (req) => {
     portalReturnUrl.searchParams.set('billing_portal', 'return')
     const session = await stripe.billingPortal.sessions.create({ customer: profile.stripe_customer_id, return_url: portalReturnUrl.toString() })
     return json({ url: session.url })
-  } catch (error) { return json({ error: error.message }, 400) }
+  } catch (error) {
+    return json({ error: error instanceof Error ? error.message : 'Could not open the billing portal.' }, 400)
+  }
 })

@@ -27,6 +27,16 @@ export function validateBackupPayload(json) {
     if (!json.data || typeof json.data !== 'object') return { valid: false, error: 'Missing data object' };
     if (!Array.isArray(json.data.courses)) return { valid: false, error: 'courses must be an array' };
     if (!Array.isArray(json.data.assignments)) return { valid: false, error: 'assignments must be an array' };
+    if (json.data.customEvents !== undefined && !Array.isArray(json.data.customEvents)) return { valid: false, error: 'customEvents must be an array' };
+    for (const table of ['courses', 'assignments', 'customEvents']) {
+        const ids = new Set();
+        for (const row of json.data[table] || []) {
+            if (!row || typeof row.id !== 'string' || !row.id.trim() || ids.has(row.id)) {
+                return { valid: false, error: `Missing or duplicate record ID in ${table}` };
+            }
+            ids.add(row.id);
+        }
+    }
     if (json.data.flashcardMastery !== undefined
         && (!json.data.flashcardMastery || typeof json.data.flashcardMastery !== 'object' || Array.isArray(json.data.flashcardMastery))) {
         return { valid: false, error: 'flashcardMastery must be an object' };
@@ -51,18 +61,26 @@ export function normalizeRestoredAssignments(assignments = []) {
 
 export async function exportUserDataJSON() {
     try {
-        const { data: courses, error: coursesError } = await supabaseClient.from('courses').select('*');
-        if (coursesError) throw new Error('Could not load courses for the backup.');
-        const { data: assignments, error: assignmentsError } = await supabaseClient.from('assignments').select('*');
-        if (assignmentsError) throw new Error('Could not load assignments for the backup.');
-        const { data: customEvents, error: customEventsError } = await supabaseClient.from('custom_events').select('*');
-        if (customEventsError) throw new Error('Could not load calendar events for the backup.');
+        let usedCache = false;
+        const loadTable = async (table) => {
+            const { data, error, count, completeTableRead, fromCache } = await supabaseClient.from(table).select('*', { count: 'exact' });
+            if (error || !Array.isArray(data)) throw new Error(`Could not load ${table} for the backup.`);
+            if (fromCache) usedCache = true;
+            else if (!(completeTableRead ?? (Number.isInteger(count) && data.length === count))) {
+                throw new Error(`Incomplete ${table} result. Sync and retry the backup.`);
+            }
+            return data;
+        };
+        const courses = await loadTable('courses');
+        const assignments = await loadTable('assignments');
+        const customEvents = await loadTable('custom_events');
+        if (usedCache && !confirm('Some planner data came from this device and may be incomplete. Download a partial backup?')) return;
         const timers = (typeof localStorage !== 'undefined' && JSON.parse(localStorage.getItem('duevinci_timers'))) || [];
         let flashcardMastery = collectLocalFlashcardMastery();
         let cloudMasteryUnavailable = false;
         try {
-            const { data: cloudMastery, error } = await supabaseClient.from('flashcard_mastery').select('course_id, mastery');
-            if (!error) {
+            const { data: cloudMastery, error, count } = await supabaseClient.from('flashcard_mastery').select('course_id, mastery', { count: 'exact' });
+            if (!error && Array.isArray(cloudMastery) && cloudMastery.length === count) {
                 (cloudMastery || []).forEach((row) => {
                     const courseId = String(row.course_id);
                     flashcardMastery[courseId] = mergeFlashcardMastery(flashcardMastery[courseId] || {}, row.mastery || {});
@@ -117,18 +135,23 @@ export async function syncDataWithSupabase() {
         }
 
         syncSummary = await processOfflineQueue(supabaseClient, user.id);
+        if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+            window.dispatchEvent(new CustomEvent('duevinci:sync-status', { detail: syncSummary }));
+        }
         if (syncSummary.remaining > 0) {
             const saved = syncSummary.processed;
-            alert(`Sync is incomplete. ${saved} queued change${saved === 1 ? '' : 's'} saved; ${syncSummary.remaining} still waiting. Cloud data was not refreshed so your pending local changes stay visible. Try again when your connection is stable.`);
+            const blocked = syncSummary.blockedTable ? ` Waiting on ${syncSummary.blockedTable}.` : '';
+            alert(`Sync is incomplete. ${saved} queued change${saved === 1 ? '' : 's'} saved; ${syncSummary.remaining} still waiting.${blocked} Cloud data was not refreshed so your pending local changes stay visible. Try again when your connection is stable.`);
             return;
         }
 
         // Fetch latest cloud state
-        const { data: courses, error: cErr } = await supabaseClient.from('courses').select('*');
+        const { data: courses, error: cErr, fromCache: cachedCourses } = await supabaseClient.from('courses').select('*');
         if (cErr) throw cErr;
 
-        const { data: assignments, error: aErr } = await supabaseClient.from('assignments').select('*');
+        const { data: assignments, error: aErr, fromCache: cachedAssignments } = await supabaseClient.from('assignments').select('*');
         if (aErr) throw aErr;
+        if (cachedCourses || cachedAssignments) throw new Error('Cloud refresh returned cached data.');
 
         if (typeof window !== 'undefined') {
             window.localCourses = courses || [];
@@ -176,15 +199,18 @@ export async function importUserDataJSON(fileInput) {
             if (!supabaseClient || !user) throw new Error('Sign in before restoring course and assignment data.');
 
             const restoredTables = [];
+            const queuedTables = [];
             const restoreTable = async (tableName, records) => {
                 if (!Array.isArray(records) || records.length === 0) return;
                 const rows = records.map((record) => ({ ...record, user_id: user.id }));
-                const { error } = await supabaseClient.from(tableName).upsert(rows);
+                const { error, queued } = await supabaseClient.from(tableName).upsert(rows);
                 if (error) {
                     const prior = restoredTables.length ? ` Already restored: ${restoredTables.join(', ')}.` : '';
-                    throw new Error(`Could not restore ${tableName}: ${error.message || 'cloud write failed'}.${prior}`);
+                    const pending = queuedTables.length ? ` Queued on this device: ${queuedTables.join(', ')}.` : '';
+                    throw new Error(`Could not restore ${tableName}: ${error.message || 'cloud write failed'}.${prior}${pending}`);
                 }
-                restoredTables.push(tableName);
+                if (queued) queuedTables.push(tableName);
+                else restoredTables.push(tableName);
             };
 
             await restoreTable('courses', json.data.courses);
@@ -213,7 +239,9 @@ export async function importUserDataJSON(fileInput) {
             }
             restoreFlashcardMastery(json.data.flashcardMastery || {});
 
-            alert('Backup data and Supabase cloud sync restored successfully! Refreshing page...');
+            alert(queuedTables.length
+                ? `Saved on this device. Cloud sync is pending for ${queuedTables.join(', ')}. Reconnect and use Sync to Cloud Now in Settings to check progress.`
+                : 'Backup restored. Refreshing the page.');
             if (typeof window !== 'undefined') window.location.reload();
         } catch (err) {
             console.error('Failed to restore backup:', err);

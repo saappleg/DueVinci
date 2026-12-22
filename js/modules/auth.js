@@ -1,6 +1,7 @@
 // --- AUTHENTICATION & USER SESSION MODULE ---
 import { supabaseClient } from './config.js';
 import { getCurrentPageName, getBasePath } from './utils.js';
+import { getAppRouteName, resolveAppRouteHref } from './navigation.js';
 import { initializePreferenceSync, stopPreferenceSync, syncPreferencesNow } from './preferences.js';
 import { clearCachedProfileAvatarUrl, invalidateProfileAvatarRequests, refreshProfileAvatar } from './profileAvatar.js';
 import { startReminderService, stopReminderService } from './reminders.js';
@@ -8,6 +9,24 @@ import { clearSubscriptionSnapshot } from './subscription.js';
 
 export let currentUser = null;
 let lastProcessedSessionToken = undefined;
+
+// Keep only a known workspace name in this tab across email, passkey and OAuth sign-in.
+// Never carry query strings, fragments or arbitrary URLs into a new session.
+const RETURN_ROUTE_KEY = 'duevinci_return_route';
+
+function isWorkspaceRoute(page) {
+    return Boolean(page && page !== 'index' && getAppRouteName(page) === page);
+}
+
+function takeReturnRoute() {
+    try {
+        const page = sessionStorage.getItem(RETURN_ROUTE_KEY);
+        sessionStorage.removeItem(RETURN_ROUTE_KEY);
+        return isWorkspaceRoute(page) ? page : null;
+    } catch {
+        return null; // Storage may be disabled. Continue to the dashboard.
+    }
+}
 
 export function showAuthMessage(msg, colorClass = "text-red-500") {
     if (typeof document === 'undefined') return;
@@ -52,6 +71,11 @@ export async function handleAuth(session) {
     }
 
     if (session) {
+        const destination = takeReturnRoute();
+        if (destination && getCurrentPageName() === 'index' && session.user?.id) {
+            window.location.replace(resolveAppRouteHref(`${destination}/index.html`, getBasePath(), window.location.href));
+            return;
+        }
         currentUser = session.user;
         if (currentUser?.id && typeof localStorage !== 'undefined') {
             localStorage.setItem('duevinci_offline_user', JSON.stringify({ id: currentUser.id, email: currentUser.email || '' }));
@@ -99,6 +123,7 @@ export async function handleAuth(session) {
             if (typeof window.loadNursingPage === 'function') window.loadNursingPage();
         }
     } else {
+        const wasSignedIn = Boolean(currentUser);
         currentUser = null;
         if (typeof window !== 'undefined') window.currentUser = null;
         stopPreferenceSync();
@@ -106,7 +131,10 @@ export async function handleAuth(session) {
         document.body?.classList?.remove('overflow-hidden');
         const page = getCurrentPageName();
         if (page !== 'index' && page !== 'index.html') {
-            if (typeof window !== 'undefined' && window.location) window.location.href = getBasePath() + 'index.html';
+            if (!wasSignedIn && isWorkspaceRoute(page)) {
+                try { sessionStorage.setItem(RETURN_ROUTE_KEY, page); } catch { /* Sign-in still works without storage. */ }
+            }
+            if (typeof window !== 'undefined' && window.location) window.location.replace(getBasePath() + 'index.html');
         } else {
             if (document.getElementById('authScreen')) document.getElementById('authScreen').classList.remove('hidden');
             if (document.getElementById('appScreen')) document.getElementById('appScreen').classList.add('hidden');

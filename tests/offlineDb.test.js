@@ -550,4 +550,40 @@ describe('offline record cache', () => {
             vi.unstubAllGlobals();
         }
     });
+
+    it('distinguishes a saved offline restore from a cloud write and retries a rejected replay', async () => {
+        const values = new Map();
+        vi.stubGlobal('localStorage', {
+            getItem: (key) => values.get(key) ?? null,
+            setItem: (key, value) => values.set(key, String(value)),
+            removeItem: (key) => values.delete(key),
+            get length() { return values.size; },
+            key: (index) => [...values.keys()][index] ?? null,
+        });
+        vi.stubGlobal('indexedDB', undefined);
+        vi.stubGlobal('navigator', { onLine: false });
+        const userId = 'student';
+        const send = vi.fn().mockResolvedValueOnce({ error: { message: 'network failed' } }).mockResolvedValue({ error: null });
+        const client = createOfflineFirstClient({
+            auth: { getSession: async () => ({ data: { session: { user: { id: userId } } } }) },
+            from: () => ({
+                upsert() { return this; },
+                select() { return this; },
+                then(resolve, reject) { return send().then(resolve, reject); },
+            }),
+        });
+        try {
+            const result = await client.from('courses').upsert([{ id: 'course', user_id: userId }]);
+            expect(result).toMatchObject({ error: null, queued: true });
+            expect(await client.from('courses').select('*')).toMatchObject({ fromCache: true });
+            expect(await processOfflineQueue(client, userId)).toMatchObject({ remaining: 1 });
+            expect(send).not.toHaveBeenCalled();
+            vi.stubGlobal('navigator', { onLine: true });
+            expect(await processOfflineQueue(client, userId)).toMatchObject({ processed: 0, remaining: 1, blockedTable: 'courses' });
+            expect(await processOfflineQueue(client, userId)).toMatchObject({ processed: 1, remaining: 0 });
+            expect(send).toHaveBeenCalledTimes(2);
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
 });

@@ -358,17 +358,19 @@ function isCourseProgressItem(item) {
     return !isUnitHeader || /lesson|exam|final|midterm|test|review|assignment|lab|project|reading|quiz|essay/i.test(title);
 }
 
-function isDashboardUpNextItem(item) {
+export function isDashboardUpNextItem(item) {
     const title = String(item?.title || '').trim();
     if (!title) return false;
 
+    if (/^(?:unit|week|wk|module|mod|chapter)\s*[:—–-]?\s*$/i.test(title)) return false;
     const isStructuralHeading = /^(?:unit|week|wk|module|mod|chapter)\s*#?\d+\b/i.test(title);
     if (!isStructuralHeading || isCourseProgressItem(item)) return true;
 
     // Numbered headings are also used as assignment titles. Preserve them when
     // the row carries an explicit coursework category, including discussions
     // that do not contain one of the older lesson-oriented title keywords.
-    return Boolean(String(item?.task_type || item?.type || '').trim());
+    return item.is_gradeable === true || /check[\s-]?in/i.test(title)
+        || Boolean(String(item?.task_type || item?.type || '').trim());
 }
 
 const DASHBOARD_COURSEWORK_TYPE_LABELS = Object.freeze({
@@ -3036,6 +3038,7 @@ export async function loadAssignments(courseId, page = 1) {
         }
     } catch (e) {}
 
+    const parentWrites = [];
     paginatedAssignments.forEach(assign => {
         const assignmentId = String(assign.id ?? '');
         const assignmentIdAttr = escapeHtml(assignmentId);
@@ -3086,13 +3089,13 @@ export async function loadAssignments(courseId, page = 1) {
         const childAssignments = [...new Map([...linkedSubtasks, ...legacyUnitLessons].map((item) => [item.id, item])).values()];
         const isCourseUnitHeader = /^(?:unit|week|wk|module|mod|chapter)\s*#?\d+\b/i.test(String(assign.title || '').trim());
         const isAggregateParent = !isSubItem && isCourseUnitHeader && childAssignments.length > 0;
-        const childProgress = childAssignments.length
-            ? Math.round(childAssignments.reduce((sum, item) => sum + getAssignmentProgress(item), 0) / childAssignments.length)
-            : 0;
         const isCompletedForDisplay = isAggregateParent
             ? childAssignments.every((item) => getAssignmentProgress(item) === 100)
             : Boolean(assign.is_completed);
-        const progressValue = isAggregateParent ? childProgress : getAssignmentProgress(assign);
+        // The database treats 100% as complete, even if only rounding produced it.
+        const progressValue = isAggregateParent
+            ? Math.min(isCompletedForDisplay ? 100 : 99, Math.round(childAssignments.reduce((sum, item) => sum + getAssignmentProgress(item), 0) / childAssignments.length))
+            : getAssignmentProgress(assign);
 
         let checkboxHtml = '';
         if (isAggregateParent) {
@@ -3100,10 +3103,9 @@ export async function loadAssignments(courseId, page = 1) {
                 ? 'bg-green-500 text-white border-green-500'
                 : 'bg-zinc-200 dark:bg-brand-700 text-zinc-400 border-transparent';
             checkboxHtml = `<span aria-label="${escapeHtml(displayTitle)}: ${progressValue}% through subtasks" class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border ${stateClasses}" title="Progress follows linked subtasks"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>`;
-            const parentUpdates = { is_completed: isCompletedForDisplay, progress_percent: childProgress };
-            if (assign.is_completed !== parentUpdates.is_completed || Number(assign.progress_percent) !== childProgress) {
-                supabaseClient.from('assignments').update(parentUpdates).eq('id', assign.id);
-                Object.assign(assign, parentUpdates);
+            const parentUpdates = { is_completed: isCompletedForDisplay, progress_percent: progressValue };
+            if (assign.is_completed !== parentUpdates.is_completed || Number(assign.progress_percent) !== progressValue) {
+                parentWrites.push({ assign, parentUpdates });
             }
         } else {
             checkboxHtml = renderAssignmentCompletionControl({ ...assign, title: displayTitle }, courseId);
@@ -3205,6 +3207,17 @@ export async function loadAssignments(courseId, page = 1) {
         paginationHtml += '</div>';
         listEl.innerHTML += paginationHtml;
     }
+
+    await Promise.all(parentWrites.map(async ({ assign, parentUpdates }) => {
+        try {
+            const { data, error, queued } = await supabaseClient.from('assignments')
+                .update(parentUpdates).eq('id', assign.id).select('id').maybeSingle();
+            if (error || (!data && queued !== true)) throw error || new Error('No matching coursework item was updated.');
+            Object.assign(assign, parentUpdates);
+        } catch (error) {
+            console.error('Could not save parent coursework progress:', error);
+        }
+    }));
 }
 
 export function downloadCourseNotesAsMarkdown(courseId) {

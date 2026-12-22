@@ -1,10 +1,11 @@
 import { supabaseClient } from './config.js';
 import { escapeHtml, escapeInlineJs, fireConfetti, getLocalDateKey, recordStudyActivity } from './utils.js';
-import { generateBalancedStudyPlan, getCurrentStudyWeekAssignments, startStudyPlanTimer } from './studyPlan.js';
+import { DASHBOARD_PLAN_DAYS, generateBalancedStudyPlan, getCurrentStudyWeekAssignments, startStudyPlanTimer } from './studyPlan.js';
+import { isDashboardUpNextItem } from './courses.js';
 import { applyDashboardWidgetLayout, isWorkspaceFeatureVisible } from './ui.js';
 import { getSubscriptionSnapshot, hasSubscriptionFeature } from './subscription.js';
 import { getWeekStartDayIndex } from './weekPreferences.js';
-import { recordSelfReportedStudyMinutesIfEntitled, recordStudyPlanCompletionIfEntitled } from './studyCalibration.js';
+import { getStudyCalibrationContext, recordSelfReportedStudyMinutesIfEntitled, recordStudyPlanCompletionIfEntitled } from './studyCalibration.js';
 import { consumeCompletedTaskTimerMarker, hasCompletedTaskTimerSession } from './timers.js';
 
 let completionDialogResolve = null;
@@ -121,20 +122,13 @@ function calendarWeekEnd(date = new Date()) {
     return todayKey(end);
 }
 
-function isActionableAssignment(task) {
-    const title = String(task?.title || '').trim();
-    const isUnitHeading = /^(?:unit|week|wk|module|mod|chapter)\s*#?\d+\b/i.test(title) ||
-        /^(?:unit|week|wk|module|mod|chapter)\s*[:—–-]?\s*$/i.test(title);
-    return !isUnitHeading || /lesson|exam|final|midterm|test|review|assignment|lab|project|reading|quiz|essay|check[\s-]?in/i.test(title);
-}
-
 export function summarizeDailyBrief(courses = [], assignments = [], referenceDate = new Date()) {
     const today = todayKey(referenceDate);
     const weekEnd = calendarWeekEnd(referenceDate);
     // Match the planner's course-window and current-week rules so completed
     // courses and later units do not leak into the Daily Brief.
     const openTasks = getCurrentStudyWeekAssignments(courses, assignments, referenceDate)
-        .filter((task) => !task.is_completed && task.due_date && isActionableAssignment(task));
+        .filter(isDashboardUpNextItem);
     const overdueTasks = openTasks.filter((task) => String(task.due_date).slice(0, 10) < today);
     const dueTodayTasks = openTasks.filter((task) => String(task.due_date).slice(0, 10) === today);
     const dueThisWeekTasks = openTasks.filter((task) => {
@@ -165,7 +159,8 @@ export async function renderTodayWorkspace() {
     const [{ data: courses }, { data: assignments }, { data: events }] = await Promise.all([supabaseClient.from('courses').select('*'), supabaseClient.from('assignments').select('*'), supabaseClient.from('custom_events').select('*')]);
     const courseList = courses || [], assignmentList = assignments || [], day = todayKey();
     const brief = summarizeDailyBrief(courseList, assignmentList, new Date());
-    const blocks = generateBalancedStudyPlan(courseList, assignmentList, new Date(), 1)[0]?.blocks || [];
+    const calibration = await getStudyCalibrationContext();
+    const blocks = generateBalancedStudyPlan(courseList, assignmentList, new Date(), DASHBOARD_PLAN_DAYS, null, { calibration, cache: false })[0]?.blocks || [];
     const focusTasks = [...brief.overdueTasks, ...brief.dueTodayTasks, ...brief.dueThisWeekTasks];
     const actionableBlocks = blocks.filter((block) => focusTasks.some((assignment) => assignment.id === (block.taskId || block.id)));
     let showProBrief = false;

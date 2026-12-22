@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getAppRouteName, pinAppScreenToViewport, resolveAppRouteHref, resolveSameOriginAssetUrl } from '../js/modules/navigation.js';
 
 
@@ -25,6 +25,23 @@ describe('navigation touch targets', () => {
         expect(classes).toEqual(expect.arrayContaining([
             'min-h-[44px]', 'min-w-[44px]', 'shrink-0', 'items-center', 'justify-center',
         ]));
+    });
+
+    it('puts sign-in before the introduction and keeps the install banner inside the dashboard', () => {
+        const source = readSource('index.html');
+        expect(source.indexOf('id="emailAuthForm"')).toBeLessThan(source.indexOf('id="publicProHeading"'));
+        const dashboard = source.split('id="dashboardGrid"')[1].split('</main>')[0];
+        expect(findTagClasses(dashboard, 'div', 'id', 'pwaInstallBanner')).not.toContain('fixed');
+        expect(findTagClasses(dashboard, 'button', 'aria-label', 'Dismiss install prompt'))
+            .toEqual(expect.arrayContaining(['min-h-[44px]', 'min-w-[44px]']));
+    });
+
+    it('presents the introduction as plain text and a divided feature list', () => {
+        const intro = readSource('index.html').split('id="authScreen"')[1].split('aria-labelledby="publicProHeading"')[0];
+        expect(intro).toMatch(/<p class="[^"]*uppercase[^"]*">Your study command center<\/p>/);
+        expect(intro).toMatch(/<ul class="[^"]*divide-y[^"]*">/);
+        expect(intro.match(/<li\b/g)).toHaveLength(3);
+        expect(intro).not.toMatch(/rounded-full|grid-cols-3|✦|📚|🧠|📱/);
     });
 
     const sidebarSource = readSource('js/modules/components.js');
@@ -126,4 +143,32 @@ describe('client-side route matching', () => {
         expect(readSource('js/modules/tour.js')).not.toMatch(/onboarding(?:AddClass|ImportSyllabus|Tutor).*window\.location\.href/);
     });
 
+});
+
+describe('workspace sign-in navigation', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        vi.resetModules();
+    });
+
+    it.each(['courses', 'calendar', 'grades', 'nursing', 'tutor'])('returns to %s once under the hosting prefix', async (page) => {
+        const storage = new Map();
+        const location = { pathname: `/project/${page}/index.html`, replace: vi.fn() };
+        vi.stubGlobal('window', { location });
+        vi.stubGlobal('sessionStorage', {
+            setItem: (key, value) => storage.set(key, value),
+            getItem: (key) => storage.get(key),
+            removeItem: (key) => storage.delete(key),
+        });
+        const { handleAuth } = await import('../js/modules/auth.js');
+        await handleAuth(null);
+        expect(location.replace).toHaveBeenCalledWith('../index.html');
+        expect([...storage.values()]).toEqual([page]);
+
+        location.pathname = '/project/index.html';
+        location.href = 'https://duevinci.tech/project/index.html';
+        await handleAuth({ access_token: 'session', user: { id: 'student' } });
+        expect(location.replace).toHaveBeenLastCalledWith(`https://duevinci.tech/project/${page}/index.html`);
+        expect(storage.size).toBe(0);
+    });
 });

@@ -442,12 +442,14 @@ export function applyPendingMutationsToRecords(records = [], pending = [], table
 }
 
 export async function processOfflineQueue(client, userId) {
-    if (!client || !userId || !isOnline()) return { processed: 0, remaining: 0 };
+    if (!userId) return { processed: 0, remaining: 0 };
+    if (!client || !isOnline()) return { processed: 0, remaining: (await getPendingMutations(userId)).length };
     // Network replay bypasses the offline wrapper so this serialized replay
     // does not recursively wait behind its own table operation.
     const replayClient = client.__dueVinciRawClient || client;
     const pending = await getPendingMutations(userId);
     let processed = 0;
+    let blockedTable;
     for (const mutation of pending) {
         const completed = await serializeTableOperation(userId, mutation.table, async () => {
             // Another online listener may have replayed the same mutation
@@ -483,13 +485,17 @@ export async function processOfflineQueue(client, userId) {
                 return false;
             }
         });
-        if (!completed) break;
+        if (!completed) {
+            // Keep dependent changes in order. The next sync retries this item first.
+            blockedTable = mutation.table;
+            break;
+        }
         processed += 1;
     }
     if (processed && typeof window !== 'undefined') {
         try { window.dispatchEvent(new Event('duevinci:data-synced')); } catch { /* UI refresh is best-effort. */ }
     }
-    return { processed, remaining: (await getPendingMutations(userId)).length };
+    return { processed, remaining: (await getPendingMutations(userId)).length, blockedTable };
 }
 
 function applyReadOptions(records, state) {
@@ -520,7 +526,7 @@ async function readCachedQuery(state, userId) {
 }
 
 async function resolveOfflineQuery(state, userId) {
-    if (state.action === 'select') return { data: await readCachedQuery(state, userId), error: null };
+    if (state.action === 'select') return { data: await readCachedQuery(state, userId), error: null, fromCache: true };
     return withCrossTabTableLock(state.table, userId, async () => {
         const queued = await queueOfflineMutation(state.action, state.table, state.payload, state.filters, userId, { crossTabLockHeld: true });
         if (!queued) {
@@ -533,7 +539,7 @@ async function resolveOfflineQuery(state, userId) {
         if (typeof window !== 'undefined') {
             try { window.dispatchEvent(new Event('duevinci:data-synced')); } catch { /* UI refresh is best-effort. */ }
         }
-        return { data: state.single ? data?.[0] || null : data || [], error: null };
+        return { data: state.single ? data?.[0] || null : data || [], error: null, queued: true };
     });
 }
 
@@ -572,6 +578,9 @@ export function createOfflineFirstClient(client) {
                                 exactCount: response.count,
                                 dataLength: response.data.length,
                             });
+                            // A queued insertion or deletion can change the displayed length.
+                            // Record completeness before overlaying those edits for backup.
+                            if (state.countExactRequested) response.completeTableRead = completeTableRead;
                             const pendingAfterRead = await getPendingMutations(user.id);
                             const pendingByKey = new Map([...pendingBeforeRead, ...pendingAfterRead].map((mutation) => [mutation.cache_key, mutation]));
                             const pendingForTable = [...pendingByKey.values()].filter((mutation) => mutation.table === table);
@@ -581,6 +590,7 @@ export function createOfflineFirstClient(client) {
                                     // request was in flight. Give the current
                                     // renderer the current cache as well as
                                     // protecting it from the stale response.
+                                    response.fromCache = true;
                                     response.data = await readCachedQuery(state, user.id);
                                 } else {
                                     response.data = applyReadOptions(
@@ -602,6 +612,7 @@ export function createOfflineFirstClient(client) {
                                 if (state.selectedColumns === '*' && readSignal !== readCacheMutationSignal(table, user.id)) {
                                     // A second tab can signal a write while
                                     // cacheDataLocally is loading metadata.
+                                    response.fromCache = true;
                                     response.data = await readCachedQuery(state, user.id);
                                 }
                             }
@@ -660,23 +671,28 @@ export function createOfflineFirstClient(client) {
 
 export function initNetworkStatusListeners(client) {
     if (typeof window === 'undefined') return;
+    let hideTimer;
     const showStatus = (online, summary = null) => {
+        clearTimeout(hideTimer);
         let badge = document.getElementById('offlineStatusBadge');
-        if (!online) {
+        if (!online || summary?.remaining) {
             if (!badge) {
                 badge = document.createElement('div');
                 badge.id = 'offlineStatusBadge';
                 badge.className = 'fixed top-4 right-4 z-[9999] bg-amber-600 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-lg flex items-center gap-1.5';
                 document.body.appendChild(badge);
             }
-            badge.textContent = 'Offline — changes will sync when reconnected';
+            badge.textContent = online
+                ? 'Sync incomplete. Retry with Sync to Cloud Now in Settings.'
+                : 'Offline — changes will sync when reconnected';
             badge.classList.remove('hidden');
         } else if (badge) {
-            badge.textContent = summary?.remaining ? 'Online — some changes still need syncing' : 'Online — offline changes synced';
+            badge.textContent = summary ? 'Online — offline changes synced' : 'Online';
             badge.classList.remove('hidden');
-            setTimeout(() => badge.classList.add('hidden'), 3500);
+            hideTimer = setTimeout(() => badge.classList.add('hidden'), 3500);
         }
     };
+    window.addEventListener('duevinci:sync-status', (event) => showStatus(isOnline(), event.detail));
     window.addEventListener('offline', () => showStatus(false));
     window.addEventListener('online', async () => {
         const user = await currentOfflineUser(client);
@@ -698,7 +714,8 @@ export function initNetworkStatusListeners(client) {
         // before this page was opened.
         currentOfflineUser(client).then(async (user) => {
             if (!user) return;
-            await processOfflineQueue(client, user.id);
+            const summary = await processOfflineQueue(client, user.id);
+            if (summary.remaining) showStatus(isOnline(), summary);
             try { await window.syncPendingFlashcardMastery?.(); }
             catch (error) { console.warn('Flashcard mastery sync will retry later:', error?.message || error); }
         });

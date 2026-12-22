@@ -573,6 +573,29 @@ describe('AI Study Schedule & Workload Balancer', () => {
             }
         });
 
+        it('shares the last eligible day when multiple units have the same deadline', () => {
+            const assignments = [1, 2, 3, 4].map((unit) => ({
+                id: String(unit), course_id: 'c', title: `Unit ${unit} Quiz`, due_date: '2026-12-22'
+            }));
+            const plan = generateBalancedStudyPlan([{ id: 'c' }], assignments, '2026-12-21', 7, []);
+            expect(plan.flatMap((day) => day.allBlocks.map((block) => block.taskId))).toEqual(['1', '2', '3', '4']);
+            expect(plan.slice(2).every((day) => !day.allBlocks.length)).toBe(true);
+
+            const restPlan = generateBalancedStudyPlan([{ id: 'c' }], assignments, '2026-12-21', 7, ['Tue']);
+            expect(restPlan[0].allBlocks).toHaveLength(4);
+        });
+
+        it('keeps the interactive plan and course windows intact when previewing another plan', () => {
+            const rows = [{ id: 'essay', course_id: 'c', title: 'Essay', due_date: '2026-12-27' }];
+            generateBalancedStudyPlan([{ id: 'c' }], rows, '2026-12-21', 5, []);
+            const targets = getStudyPlanMoveTargets('essay');
+            expect(targets).toHaveLength(4);
+            generateBalancedStudyPlan([], rows, '2026-12-21', 1, [], { cache: false });
+            expect(getStudyPlanMoveTargets('essay')).toEqual(targets);
+            generateBalancedStudyPlan([], [], '2026-12-21', 1, [], { cache: false });
+            expect(getStudyPlanMoveTargets('essay')).toEqual(targets);
+        });
+
         it('prioritizes an earlier unit deadline over unit number so no work is scheduled late', () => {
             const courses = [{ id: 'cs', code: 'CS 101', name: 'Computer Science' }];
             const assignments = [

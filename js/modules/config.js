@@ -1,5 +1,6 @@
 // --- DYNAMIC SUPABASE ENVIRONMENT ROUTING & CLIENT ---
 import { createOfflineFirstClient } from './offlineDb.js';
+import { fetchWithJwtClockSkewRetry } from './retryFetch.js';
 
 // Environment safeguards for browser/Node compatibility
 if (typeof window === 'undefined') {
@@ -48,13 +49,19 @@ export const DEV_SUPABASE_ANON_KEY = 'sb_publishable_8Paq4c7YXoFfbr0AhlXmpQ_gy-y
 export const PROD_SUPABASE_URL = 'https://lzmsguzlmjmedlaybckc.supabase.co';
 export const PROD_SUPABASE_ANON_KEY = 'sb_publishable_RMNFdMwGYzdOGBCMLgqO9Q_HhiHkEpZ';
 
+const PRODUCTION_HOSTS = new Set(['duevinci.tech', 'www.duevinci.tech']);
+
+export function resolveSupabaseEnvironment(hostname) {
+    return PRODUCTION_HOSTS.has(String(hostname || '').toLowerCase()) ? 'production' : 'development';
+}
+
 export const currentHost = (typeof window !== 'undefined' && window.location && window.location.hostname) ? window.location.hostname : 'localhost';
-export const IS_DEVELOPMENT = currentHost.includes('localhost') || currentHost.includes('127.0.0.1') || currentHost.startsWith('file');
+export const IS_DEVELOPMENT = resolveSupabaseEnvironment(currentHost) === 'development';
 
 export let SUPABASE_URL = '';
 export let SUPABASE_ANON_KEY = '';
 
-// Determine environment based on hostname. Any non-local host is treated as production (GitHub Pages, custom domains, etc.).
+// Only the production domains use the production project. Local, preview, and LAN hosts use Dev.
 if (IS_DEVELOPMENT) {
     SUPABASE_URL = DEV_SUPABASE_URL;
     SUPABASE_ANON_KEY = DEV_SUPABASE_ANON_KEY;
@@ -68,7 +75,8 @@ if (IS_DEVELOPMENT) {
 const rawSupabaseClient = (typeof window !== 'undefined' && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: {
         experimental: { passkey: true }
-    }
+    },
+    global: { fetch: fetchWithJwtClockSkewRetry }
 }) : {
     auth: {
         getSession: async () => ({ data: { session: null }, error: null }),

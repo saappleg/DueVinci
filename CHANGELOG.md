@@ -17,11 +17,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Replaced the browser-side Tailwind compiler with a generated, pre-cached static stylesheet. CI and the Pages deployment now rebuild the CSS and reject stale committed output.
 - Updated Tailwind CSS to 3.4.19 and Vitest to 4.1.12, with reviewed transitive dependency resolutions and constructable calendar test mocks.
+- Pinned patched Vite and CSS selector dependencies, made CI use the committed npm lockfile, and added Deno type checks for every Supabase Edge Function.
+- Routed only DueVinci production domains to the production Supabase project and added bounded retries for Supabase's future-issued JWT response.
+- Advanced the PWA shell cache to `duevinci-v8.55` so installed apps receive the new request helper and page updates.
 - Wrapped Canvas and Brightspace credential inputs in submit-handled forms.
 - Advanced the PWA shell cache to `duevinci-v8.54` so installed apps receive the coursework and study-activity updates.
 - Aligned Dashboard completion totals with Weekly Review across all assignment categories. Clarified that the dashboard radar shows actual due dates, while Smart Study Plan shows scheduled study days, and expanded Up Next to include dated coursework categories with their type.
 
 ### Fixed
+- Kept generated study sessions on or before their deadlines, preserved the multi-day plan when Today loads, and included titled gradeable coursework in the Daily Brief.
+- Awaited aggregate coursework updates before refreshing local progress, including confirmed offline queue entries; exposed the grade category selector and rounded required target scores up to the next available tenth.
+- Reported offline restores as queued until cloud sync completes, rejected incomplete backups, and kept blocked offline changes ordered for retry.
+- Paginated manual Canvas course and assignment imports and released notification delivery claims after transient send failures.
+- Put sign-in first on mobile, kept the install prompt inside the signed-in dashboard, restored the requested workspace after sign-in, and enlarged its dismissal control.
 - Added explicit labels to generated timer, support, command-palette, and resource-link inputs, plus autocomplete hints for sign-in, profile, and support email and autofill suppression for Canvas tokens.
 - Associated the visible Profile photo label with its upload control in both dashboard settings implementations.
 

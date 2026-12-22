@@ -1,7 +1,7 @@
 // DueVinci Service Worker - Offline Caching
 // Bump this whenever the precached application shell changes so installed PWAs
 // receive the current planner and workload logic after activation.
-const CACHE_NAME = 'duevinci-v8.54';
+const CACHE_NAME = 'duevinci-v8.55';
 // Version runtime assets with the shell so query-versioned modules from a
 // previous release cannot survive activation and override the current code.
 const RUNTIME_CACHE = `${CACHE_NAME}-runtime`;
@@ -37,6 +37,7 @@ const ASSETS_TO_CACHE = [
   './assets/icons/icon-512x512-maskable.png',
   './js/app.js',
   './js/modules/config.js',
+  './js/modules/retryFetch.js',
   './js/modules/degreeThemes.js',
   './js/modules/nursing.js',
   './js/modules/scrollAids.js',

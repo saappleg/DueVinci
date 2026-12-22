@@ -9,10 +9,10 @@ export function initPWA() {
         e.preventDefault();
         deferredPWAInstallPrompt = e;
 
-        if (localStorage.getItem('duevinci_pwa_dismissed') !== 'true') {
-            const banner = document.getElementById('pwaInstallBanner');
-            if (banner) banner.classList.remove('hidden');
-        }
+        try {
+            if (localStorage.getItem('duevinci_pwa_dismissed') === 'true') return;
+        } catch { /* Still allow installation without persistent storage. */ }
+        document.getElementById('pwaInstallBanner')?.classList.remove('hidden');
     });
 
     window.addEventListener('appinstalled', () => {
@@ -60,18 +60,15 @@ export async function triggerPWAInstall() {
     }
 
     deferredPWAInstallPrompt.prompt();
-    const { outcome } = await deferredPWAInstallPrompt.userChoice;
-    if (outcome === 'accepted') {
-        const banner = document.getElementById('pwaInstallBanner');
-        if (banner) banner.classList.add('hidden');
-    }
+    const choice = deferredPWAInstallPrompt.userChoice;
     deferredPWAInstallPrompt = null;
+    document.getElementById('pwaInstallBanner')?.classList.add('hidden');
+    await choice;
 }
 
 export function dismissPWABanner() {
-    if (typeof localStorage !== 'undefined') localStorage.setItem('duevinci_pwa_dismissed', 'true');
-    const banner = document.getElementById('pwaInstallBanner');
-    if (banner) banner.classList.add('hidden');
+    document.getElementById('pwaInstallBanner')?.classList.add('hidden');
+    try { localStorage.setItem('duevinci_pwa_dismissed', 'true'); } catch { /* Dismiss for this view only. */ }
 }
 
 // Bind to window

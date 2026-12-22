@@ -5,6 +5,7 @@ import {
     calculateCourseAverage,
     calculateCreditWeightedGpa,
     calculateRequiredAssessmentScore,
+    calculateTargetScore,
     calculateTermInsights,
     filterGradePageData,
     getCourseCreditHours,
@@ -32,6 +33,9 @@ describe('grade entry controls', () => {
 
         expect(controls).toContain('aria-label="Exclude BIO101 Unit 1: &lt;Exam&gt; from GPA"');
         expect(controls).toContain('checked');
+        expect(controls).toMatch(/<label class="w-full min-w-0 sm:w-48">\s*<span class="sr-only">BIO101 Unit 1: &lt;Exam&gt; grade category<\/span>\s*<select data-grade-category/);
+        expect(controls).toMatch(/<select data-grade-category[^>]*class="min-h-11 w-full /);
+        expect(controls).toContain('aria-label="BIO101 Unit 1: &lt;Exam&gt; grade category"');
         expect(controls).toContain('aria-label="BIO101 Unit 1: &lt;Exam&gt; grade"');
         expect(controls).toContain('value="92"');
         expect(controls).toContain('data-saved-grade="92"');
@@ -228,6 +232,32 @@ describe('target-score calculator', () => {
             { id: 'exams', name: 'Exams', weight: 30 }
         ]
     };
+
+    it('displays a minimum score that reaches the target at tenth-percent precision', () => {
+        const result = { textContent: '' };
+        const row = {
+            querySelector: (selector) => ({
+                '[data-sim-grade-input]': { value: '85', dataset: { assignmentId: 'exam' } },
+                '[data-grade-category]': { value: 'exams' }
+            })[selector]
+        };
+        const card = {
+            dataset: { gradeCategories: JSON.stringify(course.grade_categories) },
+            querySelectorAll: () => [row]
+        };
+        const form = {
+            closest: () => card,
+            querySelector: (selector) => ({
+                '[data-target-score-result]': result,
+                '[data-target-percent]': { value: '90' },
+                '[data-target-category]': { value: 'coursework' }
+            })[selector]
+        };
+
+        calculateTargetScore({ currentTarget: form });
+
+        expect(result.textContent).toContain('at least 92.2%');
+    });
 
     it('solves for the next equally weighted item in a graded category', () => {
         const result = calculateRequiredAssessmentScore({

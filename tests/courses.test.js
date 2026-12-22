@@ -154,6 +154,37 @@ describe('Coursework progress', () => {
         expect(getAssignmentProgress({})).toBe(0);
     });
 
+    it.each([
+        ['saved', { data: { id: 'parent' }, error: null }, 100, true],
+        ['almost complete', { data: { id: 'parent' }, error: null }, 99, true],
+        ['queued offline', { data: null, error: null, queued: true }, 100, true],
+        ['no match', { data: null, error: null }, 100, false],
+        ['failed', { data: null, error: { message: 'Unavailable' } }, 100, false]
+    ])('waits for aggregate progress before changing the cached parent (%s)', async (_, response, progress, saved) => {
+        const parent = { id: 'parent', course_id: 'c', title: 'Unit 1', is_completed: false, progress_percent: 0 };
+        const child = { id: 'child', course_id: 'c', title: 'Step', parent_assignment_id: 'parent', is_completed: true };
+        const children = [child, { ...child, id: 'child-2' }, { ...child, id: 'child-3', is_completed: false, progress_percent: progress }];
+        const list = { innerHTML: '' };
+        vi.stubGlobal('document', { getElementById: (id) => id === 'assignmentList' ? list : null });
+        const update = {
+            update: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(),
+            maybeSingle: vi.fn().mockResolvedValue(response)
+        };
+        vi.spyOn(supabaseClient, 'from')
+            .mockReturnValueOnce({ select: () => ({ eq: async () => ({ data: [parent, ...children] }) }) })
+            .mockReturnValueOnce(update);
+        const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+        await loadAssignments('c');
+
+        expect(update.update).toHaveBeenCalledWith({ is_completed: progress === 100, progress_percent: progress });
+        expect(update.eq).toHaveBeenCalledWith('id', 'parent');
+        expect(update.maybeSingle).toHaveBeenCalledOnce();
+        expect(parent.is_completed).toBe(saved && progress === 100);
+        expect(parent.progress_percent).toBe(saved ? progress : 0);
+        expect(logError).toHaveBeenCalledTimes(saved ? 0 : 1);
+    });
+
     it('plans only the remaining estimated study time for partially completed coursework', () => {
         const plan = generateBalancedStudyPlan(
             [{ id: 'course-1', code: 'BIO' }],

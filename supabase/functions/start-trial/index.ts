@@ -82,7 +82,7 @@ serve(async (req) => {
 
         if (customerExists) {
           const subscriptions = await stripe.subscriptions.list({ customer: existing.stripe_customer_id, status: 'all', limit: 100 })
-          const current = subscriptions.data.find((subscription) => blocksTrial(subscription.status))
+          const current = subscriptions.data.find((subscription: Stripe.Subscription) => blocksTrial(subscription.status))
           if (current) {
             const { error: reconcileError } = await supabaseAdmin.from('profiles').update({
               stripe_subscription_id: current.id,
@@ -194,9 +194,10 @@ serve(async (req) => {
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
   } catch (err) {
-    console.error('start-trial error:', err.message)
+    const message = err instanceof Error ? err.message : 'Could not start the trial.'
+    console.error('start-trial error:', message)
     return new Response(
-      JSON.stringify({ error: err.message }),
+      JSON.stringify({ error: message }),
       { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
   }

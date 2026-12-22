@@ -26,5 +26,7 @@ Deno.serve(async (req) => {
     if (error) throw error
     await admin.from('profiles').update({ canvas_domain: domain, updated_at: now }).eq('user_id', user.id)
     return json({ success: true, domain, name: canvasUser.name || canvasUser.sortable_name || 'Canvas Student' })
-  } catch (error) { return json({ error: error.message }, 400) }
+  } catch (error) {
+    return json({ error: error instanceof Error ? error.message : 'Could not connect to Canvas.' }, 400)
+  }
 })

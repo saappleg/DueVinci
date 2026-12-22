@@ -43,7 +43,14 @@ describe('Service worker release updates', () => {
         const worker = createWorker();
         await finishLifecycle(worker.handlers.get('install'));
 
-        expect(worker.caches.open).toHaveBeenCalledWith('duevinci-v8.54');
+        expect(worker.caches.open).toHaveBeenCalledWith('duevinci-v8.55');
+    });
+
+    it('precaches the shared authenticated request helper for offline module imports', async () => {
+        const worker = createWorker();
+        await finishLifecycle(worker.handlers.get('install'));
+
+        expect(worker.appCache.add.mock.calls.some(([request]) => request.url.endsWith('/js/modules/retryFetch.js'))).toBe(true);
     });
 
     it('loads the application shell without reusing stale HTTP cache entries', async () => {

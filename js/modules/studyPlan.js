@@ -417,6 +417,7 @@ export function toggleRestDay(dayName) {
     return updated;
 }
 
+export const DASHBOARD_PLAN_DAYS = 5;
 const DEFAULT_DAILY_FOCUS_CAP = 120;
 
 function estimatedMinutes(task, calibration = null) {
@@ -637,7 +638,8 @@ export function generateBalancedStudyPlan(courses = [], assignments = [], startD
     const baseDate = normalizeStudyPlanDate(startDate);
 
     const courseById = new Map(courses.map((course) => [course.id, course]));
-    cachedCoursesById = courseById;
+    const cachePlan = options?.cache !== false;
+    if (cachePlan) cachedCoursesById = courseById;
     const todayKey = getLocalDateKey(baseDate);
     const pendingAssignments = getCurrentStudyWeekAssignments(courses, assignments, baseDate);
     if (pendingAssignments.length === 0) {
@@ -665,7 +667,7 @@ export function generateBalancedStudyPlan(courses = [], assignments = [], startD
                 allBlocks: []
             });
         }
-        cachedStudyPlan = emptyPlan;
+        if (cachePlan) cachedStudyPlan = emptyPlan;
         return emptyPlan;
     }
 
@@ -901,14 +903,24 @@ export function generateBalancedStudyPlan(courses = [], assignments = [], startD
             }
 
             // Find target end day for this unit (capped at daysAhead - 1)
-            const targetEndDay = Math.min(daysAhead - 1, lastCourseDay, Math.max(currentDayPointer, minDeadline));
-            if (targetEndDay < currentDayPointer) return;
+            const targetEndDay = Math.min(daysAhead - 1, lastCourseDay, minDeadline);
 
             // Collect active (non-rest) study days available for this unit
             let activeDayIndices = [];
             for (let d = currentDayPointer; d <= targetEndDay; d++) {
                 if (!days[d].isRestDay) {
                     activeDayIndices.push(d);
+                }
+            }
+
+            // Share the latest eligible day with an earlier unit when advancing
+            // the pointer would miss this deadline or land on a rest day.
+            if (!activeDayIndices.length) {
+                for (let d = Math.min(currentDayPointer - 1, targetEndDay); d >= firstCourseDay; d--) {
+                    if (!days[d].isRestDay) {
+                        activeDayIndices.push(d);
+                        break;
+                    }
                 }
             }
 
@@ -994,7 +1006,7 @@ export function generateBalancedStudyPlan(courses = [], assignments = [], startD
     });
 
     days.unplacedDueToRestDays = unplacedDueToRestDays;
-    cachedStudyPlan = days;
+    if (cachePlan) cachedStudyPlan = days;
     return days;
 }
 
@@ -1514,7 +1526,7 @@ export async function renderStudyPlanDashboardWidget(containerId = 'studyPlanWid
     }
 
     const calibration = await getStudyCalibrationContext();
-    const plan = generateBalancedStudyPlan(courses, assignments, new Date(), 5, null, { calibration });
+    const plan = generateBalancedStudyPlan(courses, assignments, new Date(), DASHBOARD_PLAN_DAYS, null, { calibration });
     const infeasibilityWarning = getStudyPlanInfeasibilityWarning(plan);
 
     let daysHtml = '';

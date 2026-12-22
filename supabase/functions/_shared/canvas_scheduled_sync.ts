@@ -9,7 +9,7 @@ type AdminClient = ReturnType<typeof adminClient>
 type CanvasProfile = { subscription_status?: string | null, trial_end?: string | null, subscription_plan?: string | null }
 const MAX_SCHEDULED_COURSES = 100
 const MAX_SCHEDULED_ASSIGNMENTS = 10_000
-const MAX_ASSIGNMENT_PAGES_PER_COURSE = 10
+const MAX_CANVAS_PAGES = 10
 
 type ScheduledCanvasConnection = {
   user_id: string
@@ -17,6 +17,7 @@ type ScheduledCanvasConnection = {
   canvas_token: string | null
   canvas_token_encrypted: string | null
   last_synced_at: string | null
+  last_auto_sync_claimed_at: string | null
   auto_sync_enabled: boolean
   grade_alerts_enabled: boolean
 }
@@ -87,31 +88,27 @@ function normalizedCanvasDomain(raw: unknown) {
   return url.origin
 }
 
-function nextPageUrl(header: string | null, baseUrl: URL, courseId: string) {
+function nextPageUrl(header: string | null, baseUrl: URL) {
   if (!header) return null
   const nextLink = header.split(',').map((part) => part.trim()).find((part) => /rel="next"/.test(part))
   const match = nextLink?.match(/^<([^>]+)>/)
-  if (!match) return null
+  if (!nextLink) return null
+  if (!match) throw new Error('Canvas returned an invalid coursework page link.')
   const next = new URL(match[1], baseUrl)
-  if (next.origin !== baseUrl.origin || next.pathname !== `/api/v1/courses/${courseId}/assignments`) {
+  if (next.origin !== baseUrl.origin || next.pathname !== baseUrl.pathname || next.username || next.password) {
     throw new Error('Canvas returned an invalid coursework page link.')
   }
   return next
 }
 
-async function canvasAssignments(domain: string, token: string, courseId: string) {
-  if (!/^\d+$/.test(courseId)) throw new Error('A saved Canvas course reference is invalid. Reconnect and sync courses again.')
-  const origin = new URL(normalizedCanvasDomain(domain))
-  const url = new URL(`/api/v1/courses/${courseId}/assignments`, origin)
-  url.searchParams.append('include[]', 'submission')
+async function* canvasPages(url: URL, token: string) {
   url.searchParams.set('per_page', '100')
-  const assignments: CanvasAssignment[] = []
   let next: URL | null = url
   let pageCount = 0
   while (next) {
     pageCount += 1
-    if (pageCount > MAX_ASSIGNMENT_PAGES_PER_COURSE) {
-      throw new Error('A selected Canvas course has more than 1,000 assignments. Reduce the selection and try again.')
+    if (pageCount > MAX_CANVAS_PAGES) {
+      throw new Error('Canvas returned too many pages. Reduce the selection and try again.')
     }
     let response: Response
     try {
@@ -121,14 +118,47 @@ async function canvasAssignments(domain: string, token: string, courseId: string
         redirect: 'error',
       })
     } catch {
-      throw new Error('Could not reach Canvas. The automatic refresh will try again later.')
+      throw new Error('Could not reach Canvas. Try again later.')
     }
-    if (response.status === 401 || response.status === 403) throw new Error('Canvas rejected the saved token. Reconnect Canvas to resume scheduled refresh.')
-    if (response.status === 429 || response.status >= 500) throw new Error('Canvas is temporarily unavailable. The automatic refresh will try again later.')
+    if (response.status === 401 || response.status === 403) throw new Error('Canvas rejected the saved token. Reconnect Canvas to resume syncing.')
+    if (response.status === 429 || response.status >= 500) throw new Error('Canvas is temporarily unavailable. Try again later.')
     if (!response.ok) throw new Error(`Canvas returned HTTP ${response.status}. Check the connection and try again.`)
     let page: unknown
     try { page = await response.json() } catch { throw new Error('Canvas returned an invalid coursework response.') }
     if (!Array.isArray(page)) throw new Error('Canvas returned an invalid coursework response.')
+    yield page
+    next = nextPageUrl(response.headers.get('link'), next)
+  }
+}
+
+export async function activeCanvasCourses(domain: string, token: string) {
+  const url = new URL('/api/v1/courses', normalizedCanvasDomain(domain))
+  url.searchParams.set('enrollment_state', 'active')
+  url.searchParams.append('include[]', 'term')
+  const courses = new Map<string, { id: string | number, name: string, course_code?: string, term: { name: string } | null }>()
+  for await (const page of canvasPages(url, token)) {
+    for (const item of page) {
+      const record = objectValue(item)
+      if (!record || typeof record.name !== 'string' || !record.name.trim()) continue
+      const id = record.id
+      if ((typeof id !== 'string' && typeof id !== 'number') || !/^\d+$/.test(String(id))) continue
+      const term = objectValue(record.term)
+      courses.set(String(id), {
+        id, name: record.name, course_code: nullableString(record.course_code) ?? undefined,
+        term: typeof term?.name === 'string' ? { name: term.name } : null,
+      })
+    }
+  }
+  return [...courses.values()]
+}
+
+export async function canvasAssignments(domain: string, token: string, courseId: string) {
+  if (!/^\d+$/.test(courseId)) throw new Error('A saved Canvas course reference is invalid. Reconnect and sync courses again.')
+  const origin = new URL(normalizedCanvasDomain(domain))
+  const url = new URL(`/api/v1/courses/${courseId}/assignments`, origin)
+  url.searchParams.append('include[]', 'submission')
+  const assignments: CanvasAssignment[] = []
+  for await (const page of canvasPages(url, token)) {
     for (const item of page) {
       if (!item || typeof item !== 'object' || Array.isArray(item)) continue
       const record = objectValue(item)
@@ -144,7 +174,6 @@ async function canvasAssignments(domain: string, token: string, courseId: string
       })
     }
     if (assignments.length > 5000) throw new Error('Canvas has more than 5,000 assignments in a selected course.')
-    next = nextPageUrl(response.headers.get('link'), next, courseId)
   }
   return assignments
 }
@@ -172,7 +201,7 @@ export async function runScheduledCanvasSync(
   profile: CanvasProfile,
   now = new Date().toISOString(),
 ) {
-  if (!connection.auto_sync_enabled || !isSubscriptionActive(profile)) {
+  if (!connection.auto_sync_enabled || !isSubscriptionActive({ subscription_status: profile.subscription_status ?? undefined, trial_end: profile.trial_end })) {
     throw new Error('Canvas scheduled refresh is no longer enabled for this plan.')
   }
   if (!await hasFeature(admin, profile, 'canvas_auto_sync')) {

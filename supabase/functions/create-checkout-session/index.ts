@@ -1,5 +1,5 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { adminClient } from '../_shared/canvas.ts'
 import Stripe from 'https://esm.sh/stripe@14?target=deno'
 import { approvedReturnUrls } from '../_shared/return_url.ts'
 
@@ -47,15 +47,12 @@ function subscriptionProfilePatch(subscription: Stripe.Subscription) {
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
 
-  let checkoutLock: { admin: ReturnType<typeof createClient>, userId: string, token: string } | null = null
+  let checkoutLock: { admin: ReturnType<typeof adminClient>, userId: string, token: string } | null = null
   try {
     const authHeader = req.headers.get('Authorization')
     if (!authHeader) throw new Error('Missing Authorization header')
 
-    const supabaseAdmin = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-    )
+    const supabaseAdmin = adminClient()
     const token = authHeader.replace('Bearer ', '')
     const { data: { user }, error: userErr } = await supabaseAdmin.auth.getUser(token)
     if (userErr || !user) throw new Error('Unauthorized: invalid token')
@@ -150,7 +147,7 @@ serve(async (req) => {
         limit: 100,
         ...(subscriptionCursor ? { starting_after: subscriptionCursor } : {}),
       })
-      existingSubscription = subscriptions.data.find(subscription => shouldBlockNewCheckout(subscription.status))
+      existingSubscription = subscriptions.data.find((subscription: Stripe.Subscription) => shouldBlockNewCheckout(subscription.status))
       if (existingSubscription || !subscriptions.has_more || subscriptions.data.length === 0) break
       subscriptionCursor = subscriptions.data[subscriptions.data.length - 1].id
     }
@@ -275,7 +272,7 @@ serve(async (req) => {
           .update({ attempt_interval: null, attempt_key: null, updated_at: new Date().toISOString() })
           .eq('user_id', user.id).eq('lock_token', lockToken)
       } catch (reconcileError) {
-        console.error('Could not reconcile a terminal checkout retry:', reconcileError.message)
+        console.error('Could not reconcile a terminal checkout retry:', reconcileError instanceof Error ? reconcileError.message : 'Unknown reconciliation error')
       }
       throw new Error('Checkout is already complete or expired. Refresh your billing details before trying again.')
     }
@@ -290,7 +287,7 @@ serve(async (req) => {
     })
     if (sessionSaveError || sessionSaved !== true) {
       try { await stripe.checkout.sessions.expire(session.id) } catch (expireError) {
-        console.error('Could not expire an unsaved checkout session:', expireError.message)
+        console.error('Could not expire an unsaved checkout session:', expireError instanceof Error ? expireError.message : 'Unknown expiration error')
       }
       throw sessionSaveError || new Error('Could not safely save this checkout session. Please try again.')
     }
@@ -298,8 +295,9 @@ serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   } catch (err) {
-    console.error('create-checkout-session error:', err.message)
-    return new Response(JSON.stringify({ error: err.message }), {
+    const message = err instanceof Error ? err.message : 'Could not prepare checkout.'
+    console.error('create-checkout-session error:', message)
+    return new Response(JSON.stringify({ error: message }), {
       status: 400,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })

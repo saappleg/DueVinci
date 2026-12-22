@@ -61,6 +61,19 @@ describe('PWA environment routing', () => {
         expect(serviceWorker.getRegistrations).not.toHaveBeenCalled();
     });
 
+    it('can show and dismiss the prompt even if browser storage is blocked', async () => {
+        setLocation('https://duevinci.tech/');
+        const blocked = () => { throw new Error('Storage unavailable'); };
+        vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked });
+        const banner = { classList: { add: vi.fn(), remove: vi.fn() } };
+        document.getElementById = (id) => id === 'pwaInstallBanner' ? banner : null;
+        const { dismissPWABanner } = await import('../js/modules/pwa.js');
+        listeners.get('beforeinstallprompt')({ preventDefault: vi.fn() });
+        expect(banner.classList.remove).toHaveBeenCalledWith('hidden');
+        dismissPWABanner();
+        expect(banner.classList.add).toHaveBeenCalledWith('hidden');
+    });
+
     it('loads without service-worker support', async () => {
         setLocation('https://duevinci.tech/');
         vi.stubGlobal('navigator', {});

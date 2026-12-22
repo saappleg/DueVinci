@@ -1,3 +1,4 @@
+import { activeCanvasCourses, canvasAssignments } from '../_shared/canvas_scheduled_sync.ts'
 import { corsHeaders, entitledConnection, hasFeature, json } from '../_shared/canvas.ts'
 import { DEV_MOCK_CANVAS_ASSIGNMENTS, DEV_MOCK_CANVAS_COURSES, isMockCanvasConnection } from '../_shared/mock_canvas.ts'
 import { detectCanvasAssignmentChanges, getCanvasCoursesEligibleForNewAlerts, type CanvasAssignmentSnapshot } from '../_shared/canvas_assignment_changes.ts'
@@ -12,14 +13,6 @@ type CanvasCourse = { id: unknown, name?: unknown, course_code?: unknown }
 type CanvasAssignment = { id: unknown, name?: unknown, due_at?: unknown, submission_types?: unknown, submission?: unknown, points_possible?: unknown }
 type SavedCourse = { id: string, lms_source_id: string, term: string | null, start_date: string | null, end_date: string | null, created_at?: string }
 
-async function canvasAssignments(domain: string, token: string, courseId: unknown): Promise<CanvasAssignment[]> {
-  const response = await fetch(`${domain}/api/v1/courses/${courseId}/assignments?include[]=submission`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
-  })
-  if (!response.ok) throw new Error(`Canvas assignments returned HTTP ${response.status}.`)
-  return await response.json()
-}
-
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   try {
@@ -30,13 +23,9 @@ Deno.serve(async (req) => {
     const mockConnection = isMockCanvasConnection(connection.canvas_domain)
     const sourceCourses: CanvasCourse[] = mockConnection
       ? DEV_MOCK_CANVAS_COURSES
-      : await (async () => {
-        const response = await fetch(`${connection.canvas_domain}/api/v1/courses?enrollment_state=active`, { headers: { Authorization: `Bearer ${connection.canvas_token}`, Accept: 'application/json' } })
-        if (!response.ok) throw new Error(`Canvas returned HTTP ${response.status}.`)
-        return await response.json()
-      })()
+      : await activeCanvasCourses(connection.canvas_domain, connection.canvas_token)
     const selectedCourses = sourceCourses.filter((course) => requested.has(String(course.id)) && String(course.name || '').trim())
-    if (selectedCourses.length === 0) throw new Error('The selected courses are no longer active in Canvas.')
+    if (selectedCourses.length !== requested.size) throw new Error('Some selected courses are no longer active in Canvas. Reload the course list and try again.')
 
     const now = new Date().toISOString()
     const coursePayload = selectedCourses.map((course) => ({
@@ -59,7 +48,7 @@ Deno.serve(async (req) => {
       course,
       assignments: mockConnection
         ? (DEV_MOCK_CANVAS_ASSIGNMENTS[String(course.id)] || []) as CanvasAssignment[]
-        : await canvasAssignments(connection.canvas_domain, connection.canvas_token, course.id),
+        : await canvasAssignments(connection.canvas_domain, connection.canvas_token, String(course.id)),
     })))
     let conflictingWindowAssignments = 0
     let invalidCanvasDateAssignments = 0

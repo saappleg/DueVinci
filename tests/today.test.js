@@ -130,6 +130,17 @@ describe('Daily Brief assignment summary', () => {
         expect(summary.dueThisWeekTasks.map((task) => task.id)).toEqual(['friday', 'sunday']);
     });
 
+    it('keeps numbered graded or categorized assignments alongside structural headings', () => {
+        const rows = [
+            { title: 'Week 3 Discussion Post', is_gradeable: true },
+            { title: 'Week 3 Problem Set', task_type: 'assignment' },
+            { title: 'Week 3' },
+            { title: 'Unit 3: Course overview' }
+        ].map((item) => ({ ...item, due_date: '2026-10-15' }));
+        const summary = summarizeDailyBrief([], rows, new Date(2026, 9, 15, 12));
+        expect(summary.dueTodayTasks).toEqual(rows.slice(0, 2));
+    });
+
     it('uses the chosen week start for the end of the current week', () => {
         const values = new Map();
         vi.stubGlobal('localStorage', {
